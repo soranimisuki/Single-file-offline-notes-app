@@ -733,6 +733,97 @@ window.MathJax = {
     header.top{flex-wrap:wrap}
     .searchwrap{order:3;max-width:none;flex-basis:100%}
   }
+
+  /* ============================================================
+     PDF 导出（打印）—— #print-root 平时隐藏，导出时按笔记生成内容
+     样式在这里写好（不止 @media print），保证「离屏测量」与「实际打印」
+     的排版完全一致；只有 display 切换与颜色强制放在 @media print 里。
+     ============================================================ */
+  #print-root{display:none}
+  /* 离屏测量态：同打印内容宽度，不占正常布局 */
+  #print-root.p-measure{
+    display:block;position:absolute;left:-10000px;top:0;width:680px;
+    visibility:hidden;z-index:-1;overflow:visible;
+  }
+  #print-root .p-doc-head{border-bottom:2px solid #111;padding-bottom:9px;margin-bottom:14px}
+  #print-root .p-doc-head h1{margin:0 0 5px;font-size:19px;line-height:1.3}
+  #print-root .p-meta{font-size:12px;color:#555;line-height:1.6}
+  #print-root .p-sec{
+    font-size:14px;font-weight:700;margin:16px 0 8px;padding:2px 0 2px 9px;
+    border-left:4px solid #111;break-after:avoid;page-break-after:avoid;
+  }
+  #print-root .p-note{
+    border:1px solid #b9bfc9;padding:9px 11px 10px;margin:0 0 11px;background:#fff;
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  #print-root .p-note.p-long{break-inside:auto;page-break-inside:auto}
+  #print-root .p-head{
+    display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+    border-bottom:1px solid #dfe3e9;padding-bottom:5px;margin-bottom:7px;
+    break-after:avoid;page-break-after:avoid;
+  }
+  #print-root .p-num{
+    font-size:11.5px;color:#555;border:1px solid #b9bfc9;padding:0 5px;line-height:1.55;flex-shrink:0;
+  }
+  #print-root .p-title{font-size:15px;font-weight:700;margin:0;flex:1;min-width:0;line-height:1.4;word-break:break-word}
+  #print-root .p-secbadge{
+    font-size:11px;border:1px solid currentColor;padding:0 6px;white-space:nowrap;flex-shrink:0;
+  }
+  #print-root .p-body{font-size:13.5px;line-height:1.9;color:#111;word-break:break-word;overflow-wrap:anywhere}
+  #print-root .p-body p{margin:.3em 0}
+  #print-root .p-body ul,#print-root .p-body ol{margin:.3em 0;padding-left:1.45em}
+  #print-root .p-body li{margin:.12em 0}
+  #print-root .p-body h1,#print-root .p-body h2,#print-root .p-body h3,#print-root .p-body h4{
+    margin:.5em 0 .2em;line-height:1.4;font-weight:700;
+  }
+  #print-root .p-body h1{font-size:16px}
+  #print-root .p-body h2{font-size:15px}
+  #print-root .p-body h3{font-size:14px}
+  #print-root .p-body h4{font-size:13.5px}
+  #print-root .p-body blockquote{margin:.4em 0;padding:2px 10px;border-left:3px solid #9aa1ad;color:#333}
+  #print-root .p-body code{
+    background:#f1f2f5;border:1px solid #dfe3e9;padding:0 3px;font-size:12.5px;
+    font-family:Consolas,"Courier New",monospace;
+  }
+  /* 高亮：底色之外再补下划线——浏览器打印默认不输出背景色，下划线仍可见 */
+  #print-root .p-body mark{background:#fdf0b0;border-bottom:1.5px solid #c99b00;padding:0 2px}
+  #print-root .p-figs{display:flex;flex-wrap:wrap;gap:10px;margin:7px 0 2px}
+  #print-root .p-fig{margin:0;max-width:100%;break-inside:avoid;page-break-inside:avoid}
+  #print-root .p-fig img{max-width:100%;height:auto;border:1px solid #ccd1d9;display:block}
+  #print-root .p-fig figcaption{font-size:11.5px;color:#555;margin-top:3px;line-height:1.5;word-break:break-word}
+  #print-root .p-empty{font-size:12.5px;color:#777;font-style:italic}
+  #print-root .p-tags{margin-top:7px;font-size:11.5px;color:#555;border-top:1px dashed #dfe3e9;padding-top:5px}
+  #print-root .p-foot{margin-top:12px;font-size:11px;color:#777;border-top:1px solid #dfe3e9;padding-top:6px}
+  #print-root mjx-container{max-width:100%;overflow:visible}
+  #print-root mjx-container[display="true"]{display:block;margin:5px 0;text-align:center}
+
+  @media print{
+    @page{size:A4;margin:13mm 12mm}
+    body{background:#fff!important;background-image:none!important}
+    /* 只在「点了导出 PDF」时隐藏页面外壳，避免影响用户自己 Ctrl+P */
+    body.printing header.top,
+    body.printing aside.side,
+    body.printing .layout,
+    body.printing .overlay,
+    body.printing #lightbox,
+    body.printing #toast,
+    body.printing #edge-peek,
+    body.printing #side-backdrop,
+    body.printing #selfcheck,
+    body.printing .ef-bg{display:none!important}
+    body.printing #print-root{
+      display:block!important;position:static!important;left:auto!important;top:auto!important;
+      width:auto!important;visibility:visible!important;z-index:auto!important;
+    }
+    /* 强制深色字 + 去掉主题底纹（否则暗色主题打印出来一片看不见） */
+    #print-root,#print-root *{
+      color:#111!important;background-image:none!important;text-shadow:none!important;box-shadow:none!important;
+    }
+    #print-root{background:#fff!important;font-family:"Microsoft YaHei","PingFang SC",-apple-system,sans-serif}
+    #print-root .p-note,#print-root .p-doc-head,#print-root .p-body{background:#fff!important}
+    #print-root .p-body mark{background:#fdf0b0!important}
+    #print-root .p-body code{background:#f1f2f5!important}
+  }
 </style>
 </head>
 <body>
@@ -799,6 +890,7 @@ window.MathJax = {
     <button class="btn ghost" id="btn-help" title="使用说明"><span data-ic="help"></span></button>
     <button class="btn ghost" id="btn-import">导入</button>
     <button class="btn ghost" id="btn-export">导出</button>
+    <button class="btn ghost wic" id="btn-pdf" title="把当前页面显示的笔记导出成 PDF（每块笔记完整清晰）"><span data-ic="print"></span>PDF</button>
     <button class="btn primary wic" id="btn-new"><span data-ic="plus"></span>新建笔记</button>
   </div>
 </header>
@@ -1045,7 +1137,8 @@ window.MathJax = {
           <li><b>LaTeX 公式</b>：行内写 <code>$...$</code> 或 <code>\(...\)</code>，独立成行写 <code>$$...$$</code>，卡片里自动渲染成公式（编辑框内显示源码）。首次渲染需联网加载 MathJax，之后同会话离线可用。公式里的小于/大于号建议写 <code>\lt</code> / <code>\gt</code>。</li>
           <li><b>图片识别（OCR）</b>：正文工具栏 <code>📷</code> 打开识别面板——把教材/笔记截图直接 <b>Ctrl+V</b> 粘贴（或点击选图/拖图），文字与公式一起转成 LaTeX，可在结果框修改后一键<b>插入正文</b>或复制。识别后端：<b>通用 AI 视觉接口</b>（**厂商管理器**：左侧厂商列表、右侧该厂商独立的 Base URL / API 格式 / API Key / 模型列表——各厂商配置互不干扰，改动自动保存；「＋ 添加厂商」内置 18 家预设一键填好地址：智谱/DeepSeek/硅基流动/通义/豆包/混元/千帆/Kimi/阶跃/零一/MiniMax/OpenAI/Anthropic/Gemini/Groq/Grok/OpenRouter；「查询模型」用该厂商的 Key 拉取可用模型）、<b>SimpleTex</b>（专业公式模型），或 <b>本地模型</b>（调用本机运行的 LaTeXSnipper 识别，图片不出本机、不花额度；<b>只有用 笔记站.exe 桌面版打开才有这一项</b>，浏览器版会提示无本地桥接）。Key 只保存在本机浏览器。</li>
           <li><b>搜索</b>：顶部搜索框检索标题、正文、标签。</li>
-          <li><b>导出 / 导入</b>：右上角导出为一份 JSON（含图片），换设备或备份用；导入可还原。</li>
+          <li><b>导出 / 导入</b>：右上角 <code>导出</code> 存为一份 JSON（含图片），换设备或备份用；导入可还原。</li>
+          <li><b>导出 PDF</b>：右上角 <code>PDF</code> 按钮把<b>当前页面显示的笔记</b>（受分区/标签/搜索筛选影响）排成打印稿——每条笔记一块、编号 + 标题 + 正文 + 图片 + 标签，全部完整显示不裁切，公式和图片照常出现，暗色主题下也强制黑字白底。点了以后在打印窗口的「目标位置」选 <b>另存为 PDF</b> 再保存；版式已按 A4 调好（每块笔记尽量不跨页，太长的笔记才允许分页）。</li>
           <li><b>自由布局（防堆叠）</b>：工具条 <code>▦ 网格 / ❏ 自由</code> 切换。自由模式下按住卡片标题栏拖动、拉边缘改大小；<b>块之间不重叠</b>——一旦会压到别的笔记就停在那个位置、过不去，也不会推挤对方。新建笔记会自动找空白处落下。若已有笔记叠在一起，点工具条的 <code>✧ 整理布局</code>（仅自由模式显示）可一次性把它们散开。位置自动保存。</li>
         </ol>
       </div>
@@ -1077,6 +1170,9 @@ window.MathJax = {
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- PDF 导出的离屏/打印容器（内容在导出时由 buildPrintDoc 生成） -->
+<div id="print-root" aria-hidden="true"></div>
 
 <script>
 /* ============================================================
@@ -1138,6 +1234,7 @@ var UI_ICON_PATHS={
   eye:'<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
   refresh:'<path d="M21 4v6h-6"/><path d="M21 10a9 9 0 1 0-2.6 6.4"/>',
   download:'<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/>',
+  print:'<path d="M7 9V4.5h10V9"/><path d="M7 17.5H5.6A1.6 1.6 0 0 1 4 15.9v-4.3A1.6 1.6 0 0 1 5.6 10h12.8A1.6 1.6 0 0 1 20 11.6v4.3a1.6 1.6 0 0 1-1.6 1.6H17"/><rect x="7" y="13.5" width="10" height="6.5" rx="1"/>',
   quote:'<path d="M6.8 7.5H10v4H7.8c0 2 .9 3.1 2.2 3.6v2.4c-3-.4-4.6-2.6-4.6-6z"/><path d="M14.6 7.5h3.2v4h-2.2c0 2 .9 3.1 2.2 3.6v2.4c-3-.4-4.6-2.6-4.6-6z"/>'
 };
 function uiIconHTML(name,size){
@@ -1366,9 +1463,10 @@ function typesetMath(el){
   try{
     if(window.MathJax&&window.MathJax.typesetPromise){
       if(window.MathJax.typesetClear){ try{window.MathJax.typesetClear([el]);}catch(e){} }
-      window.MathJax.typesetPromise([el]).catch(function(){});
+      return window.MathJax.typesetPromise([el]).catch(function(){});
     }
   }catch(e){}
+  return Promise.resolve();   // 无 MathJax 时也返回 Promise，供导出 PDF 串行等待
 }
 
 function renderSidebar(){
@@ -2827,6 +2925,211 @@ $('btn-export').onclick=function(){
   }).catch(function(e){ console.error(e); toast('导出失败：'+e.message,'err'); });
 };
 
+/* ---------- 导出 PDF（把当前页显示的笔记排成打印稿） ---------- */
+var PRINT_W = 680;      // 打印内容宽度（≈ A4 去页边距），用于离屏测量
+var PRINT_PAGE_H = 950; // 单页可用高度：超过此高度的笔记块不强制「整块不拆」
+
+function printStamp(ts){
+  var d=new Date(ts||Date.now()); var p=function(n){return (n<10?'0':'')+n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+/* 按当前筛选结果生成打印稿 DOM。返回 {count, imgJobs} */
+function buildPrintDoc(){
+  var root=$('print-root');
+  root.innerHTML='';
+  var list=filteredNotes();
+  if(!list.length) return {count:0,imgJobs:[],list:list};
+
+  var ab=boardById(state.ui.board);
+  var filters=[];
+  if(state.ui.section!=='all'){ var fs=sectionById(state.ui.section); if(fs) filters.push('分区：'+fs.name); }
+  if(state.ui.tag) filters.push('标签：#'+state.ui.tag);
+  if(state.ui.query) filters.push('搜索：'+state.ui.query);
+
+  var head=el('div','p-doc-head');
+  head.appendChild(el('h1',null,(ab?ab.name+' · ':'')+'笔记站'));
+  head.appendChild(el('div','p-meta', filters.length?('筛选条件：'+filters.join('；')):'当前显示：该板块全部笔记'));
+  head.appendChild(el('div','p-meta','共 '+list.length+' 条笔记　·　导出时间 '+printStamp(Date.now())));
+  root.appendChild(head);
+
+  // 混排多个分区时插入分区小标题，便于检索
+  var secSet={}; list.forEach(function(n){ secSet[String(n.sectionId)]=1; });
+  var multi=Object.keys(secSet).length>1;
+  var curSec='__init__';
+  var imgJobs=[];
+  list.forEach(function(n,i){
+    if(multi && String(n.sectionId)!==curSec){
+      curSec=String(n.sectionId);
+      var sec=sectionById(n.sectionId);
+      var sh=el('div','p-sec', sec?sec.name:'未分区');
+      if(sec&&sec.color) sh.style.borderLeftColor=sec.color;
+      root.appendChild(sh);
+    }
+    var box=el('div','p-note'); box.dataset.id=n.id;
+    var hd=el('div','p-head');
+    hd.appendChild(el('span','p-num',String(i+1)));
+    hd.appendChild(el('h2','p-title', n.title||'（无标题）'));
+    var ns=sectionById(n.sectionId);
+    if(ns){ var bd=el('span','p-secbadge',ns.name); if(ns.color) bd.style.color=ns.color; hd.appendChild(bd); }
+    box.appendChild(hd);
+
+    var bodyEl=null;
+    if(n.content){ bodyEl=el('div','p-body'); bodyEl.innerHTML=sanitizeHTML(n.content); }
+    var figsEl=null;
+    if(n.images&&n.images.length){
+      figsEl=el('div','p-figs');
+      n.images.forEach(function(im){
+        var fig=el('figure','p-fig');
+        var img=el('img'); img.alt=im.caption||im.name||'图片';
+        // 用户设的显示宽度要尊重，但不能超出纸面：min(容器宽, 设定宽)
+        var cap=(im.w&&im.w>0)?Math.min(im.w,PRINT_W-24):PRINT_W-24;
+        img.style.maxWidth='min(100%,'+cap+'px)';
+        imgJobs.push(getImageSrc(im).then(function(u){
+          if(u) img.src=u; else fig.style.display='none';
+        }));
+        fig.appendChild(img);
+        if(im.caption||im.name) fig.appendChild(el('figcaption',null,im.caption||im.name));
+        figsEl.appendChild(fig);
+      });
+    }
+    if(n.imgPos==='top'){ if(figsEl)box.appendChild(figsEl); if(bodyEl)box.appendChild(bodyEl); }
+    else { if(bodyEl)box.appendChild(bodyEl); if(figsEl)box.appendChild(figsEl); }
+    if(!n.content && !(n.images&&n.images.length)) box.appendChild(el('div','p-empty','（这条笔记还没有正文内容）'));
+
+    var ft=el('div','p-tags');
+    var bits=[];
+    if((n.tags||[]).length) bits.push('标签：'+(n.tags||[]).map(function(t){return '#'+t;}).join(' '));
+    bits.push('更新：'+(fmtDate(n.updatedAt)||'—'));
+    ft.textContent=bits.join('　|　');
+    box.appendChild(ft);
+    root.appendChild(box);
+  });
+
+  root.appendChild(el('div','p-foot','—— 以上共 '+list.length+' 条笔记 · 由「笔记站」导出 ——'));
+  return {count:list.length,imgJobs:imgJobs,list:list};
+}
+
+/* 过宽的公式（长矩阵等）等比缩小，保证完整落在纸面内不被裁掉 */
+function fitPrintMath(root){
+  var avail=(root.clientWidth||PRINT_W);
+  var nodes=root.querySelectorAll('mjx-container');
+  var n=0;
+  for(var i=0;i<nodes.length;i++){
+    var c=nodes[i];
+    var svg=c.querySelector('svg');
+    if(!svg) continue;
+    var w=svg.getBoundingClientRect().width;
+    if(!w||w<=avail) continue;
+    var k=avail*0.97/w;
+    if(k<0.3) k=0.3;
+    // 首选等比缩字号：MathJax 的 SVG 尺寸用 ex 单位，跟着 font-size 缩
+    var base=parseFloat(window.getComputedStyle(c).fontSize)||16;
+    c.style.fontSize=Math.max(6,base*k)+'px';
+    // 兜底：若该 SVG 是固定像素宽（不随字号变），直接按宽度限死
+    if(svg.getBoundingClientRect().width>avail){
+      svg.style.width=Math.round(avail*0.97)+'px';
+      svg.style.height='auto';
+    }
+    n++;
+  }
+  return n;
+}
+/* 高于半页的笔记块不强制「整块不拆」——否则遇到大图/长文会在上一页留半页空白。
+   图片与公式块本身仍 break-inside:avoid，绝不会被劈成两半。 */
+function markLongBlocks(root){
+  var boxes=root.querySelectorAll('.p-note');
+  for(var i=0;i<boxes.length;i++){
+    if(boxes[i].offsetHeight>PRINT_PAGE_H*0.5) boxes[i].classList.add('p-long');
+  }
+  return boxes.length;
+}
+function waitPrintImages(root){
+  var imgs=Array.prototype.slice.call(root.querySelectorAll('img'));
+  return Promise.all(imgs.map(function(im){
+    if(im.complete&&im.naturalWidth>0) return Promise.resolve();
+    return new Promise(function(res){
+      var t=setTimeout(res,4000);
+      function end(){ clearTimeout(t); res(); }
+      im.addEventListener('load',end); im.addEventListener('error',end);
+    });
+  }));
+}
+/* 等 MathJax 就绪（它是 async 加载的；首屏刚打开就点导出时公式还没渲染） */
+function waitMathJax(timeout){
+  var ms=(typeof timeout==='number')?timeout:8000;
+  function ready(){ return !!(window.MathJax&&window.MathJax.typesetPromise); }
+  if(ready()) return Promise.resolve(true);
+  return new Promise(function(res){
+    var done=false, t0=Date.now();
+    function fin(v){ if(done)return; done=true; res(v); }
+    function check(){
+      if(ready()) return fin(true);
+      var st=window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise;
+      if(st&&typeof st.then==='function'){ st.then(function(){ fin(ready()); },function(){}); }
+      if(Date.now()-t0>ms) return fin(false);
+      setTimeout(check,120);
+    }
+    check();
+  });
+}
+/* 内容里有没有可能被渲染的公式（没有就不必等 MathJax） */
+function notesHaveMath(list){
+  for(var i=0;i<list.length;i++){
+    var c=list[i].content||'';
+    if(c.indexOf('$')>=0||c.indexOf('\\(')>=0||c.indexOf('\\[')>=0) return true;
+  }
+  return false;
+}
+function exportPDF(){
+  var list=filteredNotes();
+  if(!list.length){ toast('当前页面没有可导出的笔记','err'); return; }
+  var root=$('print-root');
+  var built;
+  try{ built=buildPrintDoc(); }
+  catch(e){ toast('生成打印稿失败：'+(e&&e.message||e),'err'); return; }
+  root.classList.add('p-measure');   // 移出屏幕排版（宽度同打印纸面），保证测量准确
+  toast('正在生成打印稿…（'+built.count+' 条笔记）');
+  Promise.all(built.imgJobs)
+    .then(function(){ return notesHaveMath(list)?waitMathJax(9000):false; })
+    .then(function(){ return typesetMath(root); })
+    .then(function(){ return waitPrintImages(root); })
+    .then(function(){ fitPrintMath(root); markLongBlocks(root); return new Promise(function(r){ setTimeout(r,90); }); })
+    .then(function(){ fitPrintMath(root); return new Promise(function(r){ setTimeout(r,60); }); })
+    .then(function(){ openPrintDialog(built.count); })
+    .catch(function(e){
+      root.classList.remove('p-measure'); document.body.classList.remove('printing');
+      toast('导出 PDF 失败：'+(e&&e.message||e),'err');
+    });
+}
+function openPrintDialog(count){
+  var root=$('print-root');
+  var done=false;
+  function cleanup(){
+    if(done) return; done=true;
+    window.removeEventListener('afterprint',cleanup);
+    document.body.classList.remove('printing');
+    root.classList.remove('p-measure');
+    root.innerHTML='';
+  }
+  window.addEventListener('afterprint',cleanup);
+  document.body.classList.add('printing');
+  toast('打印窗口已打开：目标位置选「另存为 PDF」（'+count+' 条笔记）','ok');
+  setTimeout(function(){
+    try{ window.print(); }
+    catch(e){ cleanup(); toast('无法调起打印：'+(e&&e.message||e),'err'); }
+  },80);
+  // 桌面壳（WebView2/WKWebView）对 window.print() 支持不一：没弹框时给个可操作的提示
+  setTimeout(function(){
+    if(done) return;
+    var shell=false;
+    try{ shell=!!(window.pywebview||(window.webkit&&window.webkit.messageHandlers)); }catch(e){}
+    if(shell) toast('如果刚才没有弹出打印框：桌面壳受内核限制，可按 Ctrl+P，或用浏览器打开本站导出 PDF（版式相同）','err');
+  },2600);
+  setTimeout(function(){ cleanup(); },180000);   // 兜底：个别环境不派发 afterprint
+}
+$('btn-pdf').onclick=exportPDF;
+
 /* ---------- 原生壳桥（iOS WKWebView / 桌面壳）---------- */
 function bijiNative(){
   try{
@@ -3597,6 +3900,77 @@ function selftest(){
   });
 
   steps=steps.then(function(){
+    // ---- 导出 PDF：打印稿构建 / 公式缩放 / 长块标记 / 打印样式 ----
+    var cssAll=Array.prototype.map.call(document.querySelectorAll('style'),function(s){return s.textContent||'';}).join('\n');
+    ok('pdf print stylesheet present', cssAll.indexOf('@media print')>=0 && cssAll.indexOf('body.printing #print-root')>=0);
+    ok('pdf button + print root exist', !!$('btn-pdf') && !!$('print-root'));
+    ok('pdf export api exposed', typeof exportPDF==='function' && typeof buildPrintDoc==='function');
+
+    var sid=(state.sections[0]&&state.sections[0].id)||null;
+    state.notes=[
+      normalizeNote({id:'pdf_t1',title:'打印测试A',content:'正文<mark>高亮</mark>与公式 $a^2+b^2=c^2$',sectionId:sid,tags:['测试'],createdAt:1,updatedAt:1}),
+      normalizeNote({id:'pdf_t2',title:'打印测试B',sectionId:sid,createdAt:1,updatedAt:1})
+    ];
+    state.ui.section='all'; state.ui.tag=null; state.ui.query='';
+    var pr=$('print-root');
+    var built=buildPrintDoc();
+    ok('buildPrintDoc covers all filtered notes', built.count===2 && built.list.length===2);
+    ok('one print block per note', pr.querySelectorAll('.p-note').length===2);
+    ok('print blocks carry note ids', (function(){
+      var ids=Array.prototype.map.call(pr.querySelectorAll('.p-note'),function(b){return b.dataset.id;});
+      return ids.indexOf('pdf_t1')>=0 && ids.indexOf('pdf_t2')>=0;
+    })());
+    ok('print block keeps title/content/highlight', (function(){
+      var b=pr.querySelector('.p-note[data-id="pdf_t1"]');
+      if(!b) return false;
+      return (b.querySelector('.p-title')||{}).textContent==='打印测试A'
+        && b.querySelector('.p-body').innerHTML.indexOf('<mark>')>=0;
+    })());
+    ok('empty note gets placeholder', !!pr.querySelector('.p-note[data-id="pdf_t2"] .p-empty'));
+    ok('print header shows count', ((pr.querySelector('.p-doc-head')||{}).textContent||'').indexOf('共 2 条笔记')>=0);
+    ok('print tail summarises count', ((pr.querySelector('.p-foot')||{}).textContent||'').indexOf('共 2 条')>=0);
+
+    pr.classList.add('p-measure');   // 离屏排版，供测量
+    var avail=pr.clientWidth||680;
+    var fake=document.createElement('mjx-container');
+    fake.innerHTML='<svg width="2400" height="40"></svg>';
+    var fbox=el('div','p-body'); fbox.appendChild(fake); pr.appendChild(fbox);
+    var small=document.createElement('mjx-container');
+    small.innerHTML='<svg width="100" height="20"></svg>';
+    var sbox=el('div','p-body'); sbox.appendChild(small); pr.appendChild(sbox);
+    fitPrintMath(pr);
+    ok('fitPrintMath scales oversized math to fit', fake.querySelector('svg').getBoundingClientRect().width<=avail+2
+      && parseFloat(fake.style.fontSize||'0')>0 && parseFloat(fake.style.fontSize)<14);
+    ok('fitPrintMath leaves fitting math untouched', !small.style.fontSize);
+    ok('markLongBlocks tags tall blocks only', (function(){
+      var tall=pr.querySelector('.p-note[data-id="pdf_t1"]');
+      tall.style.height='1600px';
+      markLongBlocks(pr);
+      var res=tall.classList.contains('p-long')
+        && !pr.querySelector('.p-note[data-id="pdf_t2"]').classList.contains('p-long');
+      tall.style.height='';
+      return res;
+    })());
+    ok('typesetMath returns thenable (pdf waits on it)', (function(){
+      var r=typesetMath(pr); return !!r && typeof r.then==='function';
+    })());
+    ok('waitPrintImages returns promise', !!waitPrintImages(pr) && typeof waitPrintImages(pr).then==='function');
+    ok('notesHaveMath detects formulas', notesHaveMath([{content:'$x$'}])===true
+      && notesHaveMath([{content:'plain text'}])===false && notesHaveMath([{content:'\\(y\\)'}])===true);
+    pr.classList.remove('p-measure'); pr.innerHTML='';
+    ok('print root cleared after build', pr.querySelectorAll('.p-note').length===0 && !pr.classList.contains('p-measure'));
+    // 图片显示宽度：尊重「满宽 720」等设定，但不能超出纸面
+    state.notes=[normalizeNote({id:'pdf_i',title:'图测试',content:'',sectionId:sid,createdAt:1,updatedAt:1,
+      images:[{id:'pdf_i1',source:'ls',key:'k',dataURL:'data:image/png;base64,AA',w:720}]})];
+    buildPrintDoc();
+    var pimg=pr.querySelector('.p-fig img');
+    ok('print image width capped to paper', !!pimg && /min\(100%,\s*\d+px\)/.test(pimg.style.maxWidth||''),
+      pimg?pimg.style.maxWidth:'(no img)');
+    pr.innerHTML='';
+    state.notes=[]; save(); renderAll();
+  });
+
+  steps=steps.then(function(){
     // 还原真实状态
     state.notes=realNotes; state.sections=realSecs; state.boards=realBoards;
     state.sections.forEach(function(s,i){ s.boardId=realSecBoardIds[i]; });
@@ -3624,6 +3998,37 @@ function boot(){
   if(qs.indexOf('selftest')>=0||qs.indexOf('probe')>=0){
     Promise.resolve(selftest()).then(function(r){ try{console.log('selftest',r);}catch(e){} });
   }
+  if(qs.indexOf('pdftest')>=0){
+    // 端到端验收钩子：生成打印稿并进入打印态，供 Chrome --print-to-pdf 抓取（?pdftest=1，可加 &dark=1 验证暗色主题）
+    if(qs.indexOf('dark')>=0){ try{ applyTheme('dark'); }catch(e){} }
+    var pb=buildPrintDoc();
+    document.body.classList.add('printing');
+    $('print-root').classList.add('p-measure');
+    var st=document.createElement('pre');
+    st.id='pdftest'; st.style.cssText='white-space:pre-wrap;display:none';
+    st.textContent='pdftest notes='+pb.count+' math=0 merr=0 mj=0 mw=0 avail=0';
+    document.body.appendChild(st);
+    Promise.all(pb.imgJobs)
+      .then(function(){ return waitMathJax(20000); })
+      .then(function(mjok){
+        return typesetMath($('print-root')).then(function(){
+          var pr=$('print-root');
+          fitPrintMath(pr); markLongBlocks(pr);
+          var avail=pr.clientWidth||PRINT_W, mw=0;
+          Array.prototype.forEach.call(pr.querySelectorAll('mjx-container'),function(c){
+            var svg=c.querySelector('svg'); if(!svg) return;
+            var w=svg.getBoundingClientRect().width; if(w>mw) mw=w;
+          });
+          st.textContent='pdftest notes='+pb.count
+            +' math='+pr.querySelectorAll('mjx-container').length
+            +' merr='+document.querySelectorAll('mjx-merror,[data-mjx-error]').length
+            +' mj='+(mjok?1:0)
+            +' mw='+Math.round(mw)+' avail='+avail
+            +' long='+pr.querySelectorAll('.p-note.p-long').length;
+        });
+      })
+      .catch(function(e){ st.textContent='pdftest ERROR '+(e&&e.message||e); });
+  }
 }
 boot();
 
@@ -3634,6 +4039,7 @@ window.__BIJI__={ state:state, DB:DB, selftest:selftest, sanitizeHTML:sanitizeHT
   handleFiles:handleFiles, importData:importData, LSKEY:LSKEY, setSide:setSide,
   CARD_COLORS:CARD_COLORS, mdToHtml:mdToHtml, looksMd:looksMd, setEdPreview:setEdPreview,
   switchBoard:switchBoard, deleteBoard:deleteBoard, boardById:boardById, ensureDefaults:ensureDefaults,
+  exportPDF:exportPDF, buildPrintDoc:buildPrintDoc, fitPrintMath:fitPrintMath, markLongBlocks:markLongBlocks,
   runOcr:runOcr, ocrToken:ocrToken, ocrSaveToken:ocrSaveToken, queryOcrModels:queryOcrModels, OCR_PRESETS:OCR_PRESETS,
   ocrDB:ocrDB, ocrSaveDB:ocrSaveDB, ocrActiveVendor:ocrActiveVendor, ocrVendorReady:ocrVendorReady, renderOcrVendors:renderOcrVendors, ocrAddVendor:ocrAddVendor,
   get editorImages(){ return editorImages; }, get editorTags(){ return editorTags; },
