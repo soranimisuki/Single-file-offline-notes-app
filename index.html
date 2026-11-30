@@ -842,8 +842,8 @@ window.MathJax = {
   body[data-theme="soft"] header.top .btn.primary:hover{background:linear-gradient(180deg,#8598FF,#4A63E7)}
   /* ---- 侧栏：玻璃 ---- */
   body[data-theme="soft"] aside.side{
-    background:rgba(255,255,255,.86);
-    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    background:rgba(255,255,255,var(--glass-a,.86));
+    -webkit-backdrop-filter:blur(var(--glass-blur,16px));backdrop-filter:blur(var(--glass-blur,16px));
     border:1px solid rgba(255,255,255,.92);border-left:none;
     border-radius:0 22px 22px 0;
     box-shadow:12px 0 34px rgba(70,90,130,.16);
@@ -887,30 +887,101 @@ window.MathJax = {
     background:linear-gradient(180deg,#7189FF,#3F58DC);border-color:rgba(255,255,255,.35);color:#fff;
     box-shadow:0 4px 10px rgba(63,88,220,.30),inset 0 1px 0 rgba(255,255,255,.4);
   }
-  /* ---- 按钮：外凸药丸，按下反相 ---- */
+  /* ---- 顶栏的玻璃透明度滑杆（只在柔光主题出现） ---- */
+  .glass-ctrl{display:flex;align-items:center;gap:7px;padding:3px 9px;border-radius:999px}
+  body[data-theme="soft"] .glass-ctrl{
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  body[data-theme="soft"] .glass-ctrl .gc-lbl{font-size:11.5px;color:rgba(255,255,255,.72);letter-spacing:.04em}
+  body[data-theme="soft"] .glass-ctrl .gc-val{
+    font-size:11.5px;color:rgba(255,255,255,.86);min-width:30px;text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  body[data-theme="soft"] .glass-ctrl input[type=range]{
+    -webkit-appearance:none;appearance:none;width:84px;height:4px;border-radius:999px;outline:none;cursor:pointer;
+    background:linear-gradient(90deg,rgba(255,255,255,.85),rgba(255,255,255,.30));
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.28);
+  }
+  body[data-theme="soft"] .glass-ctrl input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;
+    background:linear-gradient(180deg,#fff,#dbe4f2);border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 2px 5px rgba(0,0,0,.32),inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .glass-ctrl input[type=range]::-moz-range-thumb{
+    width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.9);
+    background:linear-gradient(180deg,#fff,#dbe4f2);box-shadow:0 2px 5px rgba(0,0,0,.32);
+  }
+  @media(max-width:760px){ .glass-ctrl{display:none!important} }   /* 窄屏让位给搜索框 */
+  /* ---- 按钮：液态玻璃（rgba 填充 + backdrop blur + 四层内嵌高光/暗边 + 45° 斜带 + 细白描边）
+         填充透明度由滑杆的 --btn-a 驱动：0% 偏实、100% 清透到只剩高光与模糊 ---- */
   body[data-theme="soft"] .btn{
-    background:linear-gradient(180deg,#FFFFFF,#EAEFF7);border:1px solid rgba(255,255,255,.92);color:#3B4757;
-    border-radius:999px;
-    box-shadow:0 3px 8px rgba(90,112,148,.16),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(200,214,232,.7);
+    border-radius:999px;color:#26344A;
+    background-color:rgba(255,255,255,var(--btn-a,.73));
+    background-image:linear-gradient(45deg,rgba(255,255,255,.66) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.66) 100%);
+    border:1px solid rgba(255,255,255,.62);
+    -webkit-backdrop-filter:blur(var(--btn-blur,6px)) saturate(1.35);
+    backdrop-filter:blur(var(--btn-blur,6px)) saturate(1.35);
+    box-shadow:
+      inset 1.5px -1.5px 1px -1px rgba(255,255,255,.95),
+      inset -1.5px 1.5px 1px -1px rgba(255,255,255,.95),
+      inset 0 0 2px rgba(0,0,0,.34),
+      0 4px 10px rgba(28,40,58,.16);
+    text-shadow:0 1px 0 rgba(255,255,255,.62);
   }
   body[data-theme="soft"] .btn:hover{
-    background:linear-gradient(180deg,#FFFFFF,#E4EBF5);
-    box-shadow:0 6px 14px rgba(90,112,148,.22),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(200,214,232,.7);
+    background-color:rgba(255,255,255,calc(var(--btn-a,.73) + .12));
+    border-color:rgba(255,255,255,.78);
+    box-shadow:
+      inset 1.5px -1.5px 1px -1px #fff,
+      inset -1.5px 1.5px 1px -1px #fff,
+      inset 0 0 2px rgba(0,0,0,.38),
+      0 8px 18px rgba(28,40,58,.22);
+    transform:translateY(-1px);
   }
   body[data-theme="soft"] .btn:active{
-    background:linear-gradient(180deg,#E7EEF8,#F3F7FC);
-    box-shadow:inset 0 3px 6px rgba(96,118,152,.24);
+    transform:translateY(1px);
+    box-shadow:inset 0 3px 8px rgba(28,40,58,.22),inset 0 0 2px rgba(0,0,0,.4);
   }
   body[data-theme="soft"] .btn.ghost{
-    background:rgba(255,255,255,.66);border-color:rgba(255,255,255,.9);color:#4A5A70;
-    box-shadow:0 2px 5px rgba(90,112,148,.12),inset 0 1px 0 #fff;
+    background-color:rgba(255,255,255,calc(var(--btn-a,.73) - .18));
+    border-color:rgba(255,255,255,.5);color:#3B4A60;
   }
-  body[data-theme="soft"] .btn.ghost:hover{color:#31429F;background:#fff}
+  body[data-theme="soft"] .btn.ghost:hover{color:#2C3FA8}
+  /* 深色顶栏上的那排按钮：透明填充更低，靠高光/暗边出形 */
+  body[data-theme="soft"] header.top .btn{
+    background-color:rgba(255,255,255,var(--btn-a-h,.21));
+    background-image:linear-gradient(45deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.34) 100%);
+    border:1px solid rgba(255,255,255,.30);color:rgba(255,255,255,.95);
+    text-shadow:0 1px 0 rgba(0,0,0,.35);
+    box-shadow:
+      inset 1.5px -1.5px 1px -1px rgba(255,255,255,.5),
+      inset -1.5px 1.5px 1px -1px rgba(255,255,255,.5),
+      inset 0 0 2px rgba(0,0,0,.55),
+      0 4px 12px rgba(10,18,30,.26);
+  }
+  body[data-theme="soft"] header.top .btn:hover{
+    background-color:rgba(255,255,255,calc(var(--btn-a-h,.21) + .10));
+    border-color:rgba(255,255,255,.48);color:#fff;
+  }
+  body[data-theme="soft"] header.top .btn.ghost{
+    background-color:rgba(255,255,255,calc(var(--btn-a-h,.21) - .09));
+    border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.86);
+  }
+  body[data-theme="soft"] header.top .btn.ghost:hover{color:#fff;border-color:rgba(255,255,255,.34)}
+  /* 主按钮保留强调色，但同样加一层玻璃斜带与内嵌高光 */
   body[data-theme="soft"] .btn.primary{
-    background:linear-gradient(180deg,#7189FF,#3F58DC);border-color:rgba(255,255,255,.3);color:#fff;
-    box-shadow:0 6px 14px rgba(63,88,220,.30),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 4px rgba(24,44,120,.34);
+    background-color:transparent;color:#fff;
+    background-image:linear-gradient(45deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.46) 100%),
+                     linear-gradient(180deg,#7189FF,#3F58DC);
+    border:1px solid rgba(255,255,255,.48);
+    text-shadow:0 1px 0 rgba(24,44,120,.42);
+    box-shadow:
+      inset 1.5px -1.5px 1px -1px rgba(255,255,255,.5),
+      inset -1.5px 1.5px 1px -1px rgba(255,255,255,.5),
+      0 6px 16px rgba(63,88,220,.34);
   }
-  body[data-theme="soft"] .btn.primary:hover{background:linear-gradient(180deg,#8598FF,#4A63E7)}
+  body[data-theme="soft"] .btn.primary:hover{background-image:linear-gradient(45deg,rgba(255,255,255,.52) 0%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.52) 100%),linear-gradient(180deg,#8598FF,#4A63E7)}
   body[data-theme="soft"] .iconbtn{border-radius:999px;color:var(--sub)}
   body[data-theme="soft"] .iconbtn:hover{background:rgba(122,146,180,.14);color:var(--ink)}
   /* ---- 卡片：柔性凸起 + 斜向高光（背景图层，不加伪元素） ---- */
@@ -982,7 +1053,8 @@ window.MathJax = {
   /* ---- 弹层 / 提示 / 空状态 ---- */
   body[data-theme="soft"] .overlay{background:rgba(20,30,45,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   body[data-theme="soft"] .modal{
-    background:linear-gradient(180deg,#FFFFFF,#F7FAFE);
+    background:rgba(255,255,255,var(--glass-a,.86));
+    -webkit-backdrop-filter:blur(var(--glass-blur,16px));backdrop-filter:blur(var(--glass-blur,16px));
     border:1px solid rgba(255,255,255,.95);border-radius:22px;
     box-shadow:0 30px 70px rgba(18,28,44,.28),inset 0 1px 0 #fff;
   }
@@ -1164,6 +1236,11 @@ window.MathJax = {
   </div>
   <div class="hbtns">
     <div class="ef-tech" aria-hidden="true"><span class="cmyk"><i></i><i></i><i></i><i></i></span></div>
+    <div class="glass-ctrl" id="glass-ctrl" style="display:none" title="调节柔光主题里玻璃面板（侧栏 / 弹窗）的透明度：越大越透、背景糊得越厉害">
+      <span class="gc-lbl">玻璃</span>
+      <input type="range" id="glass-range" min="0" max="100" step="1" value="15" aria-label="玻璃透明度">
+      <span class="gc-val" id="glass-val">15%</span>
+    </div>
     <button class="btn ghost" id="btn-theme" title="切换主题"><span data-ic="theme"></span>默认</button>
     <button class="btn ghost" id="btn-help" title="使用说明"><span data-ic="help"></span></button>
     <button class="btn ghost" id="btn-import">导入</button>
@@ -1815,6 +1892,9 @@ function renderGrid(){
   grid.innerHTML=''; emptyHost.innerHTML='';
   var free=(state.ui.layout==='free');
   grid.className = free ? 'grid free' : 'grid';
+  // 离开自由布局时必须清掉 fitCanvas 写下的内联高度，否则网格布局会沿用上一次画布的
+  // 高度——内容很短却拖出一大片空白（用户报的「内容没这么长，网格布局却这么长」）。
+  if(!free){ grid.style.height=''; grid.style.minHeight=''; }
   $('btn-layout').textContent = free ? '❏ 自由布局' : '▦ 网格布局';
   $('layout-hint').style.display = free ? 'inline' : 'none';
   $('btn-tidy').style.display = free ? 'inline-block' : 'none';
@@ -1824,6 +1904,7 @@ function renderGrid(){
   $('btn-clear-filter').style.display=(state.ui.section!=='all'||state.ui.tag||state.ui.query)?'inline-block':'none';
 
   if(list.length===0){
+    if(free){ grid.style.height=''; grid.style.minHeight=''; }   // 空视图也别留着上一版的画布高度
     var e=el('div','empty');
     e.innerHTML='<div class="big">🗒️</div>';
     var boardNoteCnt=state.notes.filter(function(n){return noteBoardId(n)===state.ui.board;}).length;
@@ -3617,7 +3698,35 @@ function applyTheme(t){
   document.body.setAttribute('data-theme',found[0]);
   try{ localStorage.setItem('biji-theme',found[0]); }catch(e){}
   var btn=$('btn-theme'); if(btn) btn.innerHTML=uiIconHTML('theme',16)+'<span style="margin-left:5px">'+found[1]+'</span>';
+  var gc=$('glass-ctrl'); if(gc) gc.style.display=(found[0]==='soft')?'':'none';   // 只有柔光主题有玻璃可调
 }
+/* ---------- 柔光主题：玻璃透明度 ---------- */
+var GLASS_KEY='biji-glass';
+function glassVal(){
+  var v=NaN;
+  try{ v=parseInt(localStorage.getItem(GLASS_KEY)||'',10); }catch(e){}
+  return isNaN(v)?15:Math.max(0,Math.min(100,v));
+}
+function applyGlass(v){
+  v=Math.max(0,Math.min(100,(typeof v==='number'&&!isNaN(v))?Math.round(v):glassVal()));
+  // 0% = 近乎不透明（玻璃厚、背景清晰）；100% = 很透 + 强模糊（典型液态玻璃）
+  var a=0.95-0.60*v/100, blur=13+20*v/100;                 // 侧栏 / 弹窗
+  var btnA=0.85-0.79*v/100;                                // 按钮玻璃填充
+  var btnH=0.24-0.19*v/100;                                // 深色顶栏上的按钮填充
+  var btnBlur=4+10*v/100;                                  // 按钮的 backdrop 模糊
+  document.body.style.setProperty('--glass-a',a.toFixed(3));
+  document.body.style.setProperty('--glass-blur',blur.toFixed(1)+'px');
+  document.body.style.setProperty('--btn-a',btnA.toFixed(3));
+  document.body.style.setProperty('--btn-a-h',btnH.toFixed(3));
+  document.body.style.setProperty('--btn-blur',btnBlur.toFixed(1)+'px');
+  var r=$('glass-range'); if(r&&+r.value!==v) r.value=v;
+  var t=$('glass-val'); if(t) t.textContent=v+'%';
+  return v;
+}
+function setGlass(v){ v=applyGlass(v); try{ localStorage.setItem(GLASS_KEY,String(v)); }catch(e){} return v; }
+$('glass-range').oninput=function(){ applyGlass(+this.value); };    // 拖动实时生效
+$('glass-range').onchange=function(){ setGlass(+this.value); };    // 松手才写 localStorage
+applyGlass(glassVal());
 $('btn-theme').onclick=function(){
   var cur=document.body.getAttribute('data-theme')||'default', i=0;
   for(var k=0;k<THEMES.length;k++){ if(THEMES[k][0]===cur) i=k; }
@@ -3790,6 +3899,16 @@ function selftest(){
     // 复原
     state.ui.layout='grid'; state.notes=[]; save(); renderAll();
     ok('switch back to grid', !$('grid').classList.contains('free'));
+    ok('grid layout drops leftover canvas height', (function(){
+      state.notes=[normalizeNote({id:'h1',title:'短笔记',content:'x',
+        sectionId:state.sections[0].id,createdAt:1,updatedAt:1})];
+      state.ui.layout='free'; save(); renderGrid();
+      var g=$('grid'), freeH=g.style.height;
+      state.ui.layout='grid'; save(); renderGrid();
+      var good=!!freeH && g.style.height==='' && g.style.minHeight==='';
+      state.notes=[]; save(); renderGrid();
+      return good;
+    })());
   });
 
   steps=steps.then(function(){
@@ -3999,7 +4118,40 @@ function selftest(){
       return css.indexOf('body[data-theme="soft"] header.top::before')>=0
           && css.indexOf('linear-gradient(112deg')>=0
           && css.indexOf('body[data-theme="soft"] .card{')>=0
-          && css.indexOf('inset 0 2px 5px rgba(96,118,152,.20)')>=0;
+          && css.indexOf('inset 0 2px 5px rgba(96,118,152,.20)')>=0
+          && css.indexOf('rgba(255,255,255,var(--glass-a,.86))')>=0
+          && css.indexOf('rgba(255,255,255,var(--btn-a,.73))')>=0
+          && css.indexOf('inset 1.5px -1.5px 1px -1px')>=0;
+    })());
+    ok('glass slider drives css vars', (function(){
+      var r=$('glass-range'); if(!r) return false;
+      applyGlass(60);
+      var a=parseFloat(document.body.style.getPropertyValue('--glass-a'));
+      var bl=parseFloat(document.body.style.getPropertyValue('--glass-blur'));
+      var okv=Math.abs(a-0.59)<0.001 && Math.abs(bl-25)<0.3 && $('glass-val').textContent==='60%';
+      applyGlass(15);
+      return okv && Math.abs(parseFloat(document.body.style.getPropertyValue('--glass-a'))-0.86)<0.002;
+    })());
+    ok('glass slider drives liquid-glass buttons', (function(){
+      applyGlass(100);
+      var a=parseFloat(document.body.style.getPropertyValue('--btn-a'));
+      var h=parseFloat(document.body.style.getPropertyValue('--btn-a-h'));
+      var okHi=Math.abs(a-0.06)<0.005 && Math.abs(h-0.05)<0.005;
+      applyGlass(0);
+      var a0=parseFloat(document.body.style.getPropertyValue('--btn-a'));
+      applyGlass(15);
+      return okHi && Math.abs(a0-0.85)<0.005;
+    })());
+    ok('glass value persists', (function(){
+      setGlass(42);
+      var okv=(localStorage.getItem('biji-glass')==='42') && glassVal()===42;
+      setGlass(15);
+      return okv;
+    })());
+    ok('glass control only in soft theme', (function(){
+      applyTheme('soft'); var vis=$('glass-ctrl').style.display!=='none';
+      applyTheme('warm'); var hid=$('glass-ctrl').style.display==='none';
+      return vis && hid;
     })());
     applyTheme('endfield');
     state.notes=[]; save(); renderAll();
@@ -4450,6 +4602,7 @@ window.__BIJI__={ state:state, DB:DB, selftest:selftest, sanitizeHTML:sanitizeHT
   handleFiles:handleFiles, importData:importData, LSKEY:LSKEY, setSide:setSide,
   CARD_COLORS:CARD_COLORS, mdToHtml:mdToHtml, looksMd:looksMd, setEdPreview:setEdPreview,
   ocrTextToHtml:ocrTextToHtml, ocrFmt:ocrFmt, setOcrFmt:setOcrFmt, ocrPromptText:ocrPromptText,
+  applyGlass:applyGlass, setGlass:setGlass, glassVal:glassVal,
   OCR_PROMPT_NOTE:OCR_PROMPT_NOTE, OCR_PROMPT_RAW:OCR_PROMPT_RAW,
   switchBoard:switchBoard, deleteBoard:deleteBoard, boardById:boardById, ensureDefaults:ensureDefaults,
   exportPDF:exportPDF, buildPrintDoc:buildPrintDoc, fitPrintMath:fitPrintMath, markLongBlocks:markLongBlocks,
