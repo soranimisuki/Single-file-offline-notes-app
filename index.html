@@ -782,6 +782,227 @@ window.MathJax = {
   body[data-theme="warm"] .empty{background:var(--panel);border-color:#ded9cc}
   body[data-theme="warm"] .iconbtn:hover{background:rgba(216,97,60,.1)}
 
+  /* ============================================================
+     主题：柔光 soft —— 柔性拟物 + 液态玻璃
+     语言来源：深石板顶栏 / 56px 网格底 / 玻璃药丸 / 内凹输入 /
+               外凸按钮 / 柔性卡片 / 浮雕文字。
+     只改视觉属性（颜色·阴影·圆角·边框），不动 display/position 等布局属性；
+     卡片高光走 background 图层而不是 ::after，免得盖住内容与自由布局的缩放柄。
+     ============================================================ */
+  body[data-theme="soft"]{
+    --bg:#E7ECF3; --panel:#FFFFFF; --ink:#0F1A29; --sub:#5C6B82;
+    --line:rgba(122,146,180,.22); --accent:#4A63E7; --accent-soft:#E8EDFE;
+    --mark:#FFF1B8; --danger:#D22B45; --ok:#12976A;
+    --radius:16px;
+    --shadow:0 12px 28px rgba(78,100,140,.10),0 2px 6px rgba(78,100,140,.06);
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(0deg,transparent 24%,rgba(255,255,255,.62) 25%,rgba(255,255,255,.62) 26%,transparent 27%,transparent 74%,rgba(255,255,255,.62) 75%,rgba(255,255,255,.62) 76%,transparent 77%,transparent),
+      linear-gradient(90deg,transparent 24%,rgba(255,255,255,.62) 25%,rgba(255,255,255,.62) 26%,transparent 27%,transparent 74%,rgba(255,255,255,.62) 75%,rgba(255,255,255,.62) 76%,transparent 77%,transparent),
+      radial-gradient(1100px 560px at 10% -12%,#FFFFFF 0%,rgba(255,255,255,0) 60%);
+    background-size:56px 56px,56px 56px,auto;
+    background-attachment:fixed;
+  }
+  /* ---- 顶栏：深石板 + 斜向高光带 ---- */
+  body[data-theme="soft"] header.top{
+    background:linear-gradient(158deg,#39465A 0%,#2A3441 52%,#3C4B5C 100%);
+    border-bottom:1px solid rgba(255,255,255,.10);
+    box-shadow:0 16px 42px rgba(28,40,58,.30),inset 0 1px 0 rgba(255,255,255,.10);
+    overflow:hidden;
+  }
+  body[data-theme="soft"] header.top::before{
+    content:'';position:absolute;left:-15%;right:-15%;top:-60%;height:190%;pointer-events:none;
+    background:linear-gradient(112deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 36%,rgba(255,255,255,0) 64%,rgba(255,255,255,.08) 100%);
+  }
+  body[data-theme="soft"] header.top > *{position:relative;z-index:1}
+  body[data-theme="soft"] header.top h1{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.28)}
+  body[data-theme="soft"] header.top h1 .em{color:#BFD0FF}
+  body[data-theme="soft"] .searchwrap input{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.22);
+  }
+  body[data-theme="soft"] .searchwrap input::placeholder{color:rgba(255,255,255,.55)}
+  body[data-theme="soft"] .searchwrap input:focus{
+    background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.42);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.20),0 0 0 3px rgba(120,150,255,.28);
+  }
+  body[data-theme="soft"] .searchwrap .ic{color:rgba(255,255,255,.62)}
+  body[data-theme="soft"] header.top .btn{
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:rgba(255,255,255,.92);
+    border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  body[data-theme="soft"] header.top .btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.34);color:#fff}
+  body[data-theme="soft"] header.top .btn.ghost{background:transparent;border-color:transparent;color:rgba(255,255,255,.86)}
+  body[data-theme="soft"] header.top .btn.ghost:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff}
+  body[data-theme="soft"] header.top .btn.primary{
+    background:linear-gradient(180deg,#7189FF,#3F58DC);border:1px solid rgba(255,255,255,.28);color:#fff;
+    box-shadow:0 6px 14px rgba(63,88,220,.36),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 4px rgba(24,44,120,.34);
+  }
+  body[data-theme="soft"] header.top .btn.primary:hover{background:linear-gradient(180deg,#8598FF,#4A63E7)}
+  /* ---- 侧栏：玻璃 ---- */
+  body[data-theme="soft"] aside.side{
+    background:rgba(255,255,255,.86);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.92);border-left:none;
+    border-radius:0 22px 22px 0;
+    box-shadow:12px 0 34px rgba(70,90,130,.16);
+  }
+  body[data-theme="soft"] aside.side h3{color:var(--sub);font-size:11.5px;letter-spacing:.06em}
+  body[data-theme="soft"] .sec-item{
+    border-radius:999px;border:1px solid transparent;
+    transition:background .16s,box-shadow .16s,color .16s;
+  }
+  body[data-theme="soft"] .sec-item:hover{background:rgba(255,255,255,.78);box-shadow:0 2px 6px rgba(90,112,148,.10)}
+  body[data-theme="soft"] .sec-item.active{
+    background:linear-gradient(180deg,#FFFFFF,#E7EEF8);
+    border-color:rgba(255,255,255,.95);
+    box-shadow:0 3px 8px rgba(90,112,148,.16),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(200,214,232,.7);
+    color:#2C3A50;font-weight:600;
+  }
+  body[data-theme="soft"] .sec-item.active .sname{color:#2C3A50}
+  body[data-theme="soft"] .sec-item .cnt{
+    background:rgba(122,146,180,.14);color:var(--sub);border-radius:999px;padding:0 7px;
+    box-shadow:inset 0 1px 2px rgba(96,118,152,.18);
+  }
+  body[data-theme="soft"] .sec-item.active .cnt{background:rgba(74,99,231,.14);color:#3A4EC0}
+  body[data-theme="soft"] .bd-chip{
+    background:linear-gradient(180deg,#FFFFFF,#EDF2F9);border:1px solid rgba(255,255,255,.92);
+    border-radius:999px;color:#3B4757;
+    box-shadow:0 2px 6px rgba(90,112,148,.14),inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .bd-chip:hover{box-shadow:0 5px 12px rgba(90,112,148,.20),inset 0 1px 0 #fff}
+  body[data-theme="soft"] .bd-chip.active{
+    background:linear-gradient(180deg,#4E5B6B,#333E4B);border-color:rgba(255,255,255,.18);color:#fff;
+    box-shadow:0 6px 14px rgba(40,55,80,.26),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  body[data-theme="soft"] .bd-chip.active .bcc{color:rgba(255,255,255,.72)}
+  body[data-theme="soft"] .tag-chip{
+    background:linear-gradient(180deg,#FFFFFF,#EFF4FA);border:1px solid rgba(255,255,255,.9);
+    border-radius:999px;color:#4A5A70;
+    box-shadow:0 2px 5px rgba(90,112,148,.12),inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .tag-chip:hover{color:#31429F}
+  body[data-theme="soft"] .tag-chip.active{
+    background:linear-gradient(180deg,#7189FF,#3F58DC);border-color:rgba(255,255,255,.35);color:#fff;
+    box-shadow:0 4px 10px rgba(63,88,220,.30),inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  /* ---- 按钮：外凸药丸，按下反相 ---- */
+  body[data-theme="soft"] .btn{
+    background:linear-gradient(180deg,#FFFFFF,#EAEFF7);border:1px solid rgba(255,255,255,.92);color:#3B4757;
+    border-radius:999px;
+    box-shadow:0 3px 8px rgba(90,112,148,.16),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(200,214,232,.7);
+  }
+  body[data-theme="soft"] .btn:hover{
+    background:linear-gradient(180deg,#FFFFFF,#E4EBF5);
+    box-shadow:0 6px 14px rgba(90,112,148,.22),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(200,214,232,.7);
+  }
+  body[data-theme="soft"] .btn:active{
+    background:linear-gradient(180deg,#E7EEF8,#F3F7FC);
+    box-shadow:inset 0 3px 6px rgba(96,118,152,.24);
+  }
+  body[data-theme="soft"] .btn.ghost{
+    background:rgba(255,255,255,.66);border-color:rgba(255,255,255,.9);color:#4A5A70;
+    box-shadow:0 2px 5px rgba(90,112,148,.12),inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .btn.ghost:hover{color:#31429F;background:#fff}
+  body[data-theme="soft"] .btn.primary{
+    background:linear-gradient(180deg,#7189FF,#3F58DC);border-color:rgba(255,255,255,.3);color:#fff;
+    box-shadow:0 6px 14px rgba(63,88,220,.30),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 4px rgba(24,44,120,.34);
+  }
+  body[data-theme="soft"] .btn.primary:hover{background:linear-gradient(180deg,#8598FF,#4A63E7)}
+  body[data-theme="soft"] .iconbtn{border-radius:999px;color:var(--sub)}
+  body[data-theme="soft"] .iconbtn:hover{background:rgba(122,146,180,.14);color:var(--ink)}
+  /* ---- 卡片：柔性凸起 + 斜向高光（背景图层，不加伪元素） ---- */
+  body[data-theme="soft"] .card{
+    background-color:#fff;
+    background-image:
+      linear-gradient(115deg,rgba(255,255,255,.92),rgba(255,255,255,0) 42%),
+      linear-gradient(180deg,#FFFFFF 0%,#F6F9FD 100%);
+    border:1px solid rgba(255,255,255,.92);border-radius:18px;
+    box-shadow:0 10px 24px rgba(78,100,140,.09),0 2px 6px rgba(78,100,140,.05),inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 20px 38px rgba(78,100,140,.17),0 3px 8px rgba(78,100,140,.08),inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .card .ctitle{color:#16233A}
+  body[data-theme="soft"] .card .cbody{color:#33415C}
+  body[data-theme="soft"] .card .cfoot{border-top-color:rgba(122,146,180,.18)}
+  body[data-theme="soft"] .card .tag{background:rgba(74,99,231,.10);color:#3E50C6;border-radius:999px;padding:2px 9px}
+  body[data-theme="soft"] .card .thumb{border-color:rgba(255,255,255,.95);box-shadow:0 3px 8px rgba(78,100,140,.14);border-radius:12px}
+  body[data-theme="soft"] .card .date{color:#8494AC}
+  body[data-theme="soft"] mark{background:var(--mark);color:#3A2E00;box-shadow:inset 0 -2px 0 rgba(217,163,27,.35)}
+  /* ---- 表单：内凹槽 ---- */
+  body[data-theme="soft"] .field input[type=text],
+  body[data-theme="soft"] .field input[type=password],
+  body[data-theme="soft"] .field select,
+  body[data-theme="soft"] .field textarea,
+  body[data-theme="soft"] .tags-edit,
+  body[data-theme="soft"] .dropzone,
+  body[data-theme="soft"] .ed-shell,
+  body[data-theme="soft"] .ed-content,
+  body[data-theme="soft"] .ed-preview,
+  body[data-theme="soft"] .ocr-result{
+    background:#EBF1F8;border:1px solid rgba(255,255,255,.9);border-radius:11px;color:#1B2735;
+    box-shadow:inset 0 2px 5px rgba(96,118,152,.20),inset 0 -1px 0 rgba(255,255,255,.9);
+  }
+  body[data-theme="soft"] .field input[type=text]:focus,
+  body[data-theme="soft"] .field select:focus,
+  body[data-theme="soft"] .ed-content:focus,
+  body[data-theme="soft"] .tags-edit:focus-within{
+    outline:none;background:#F3F7FC;
+    box-shadow:inset 0 2px 5px rgba(96,118,152,.16),0 0 0 3px rgba(74,99,231,.16);
+  }
+  body[data-theme="soft"] .ed-toolbar{
+    background:linear-gradient(180deg,#F4F8FD,#E8EFF8);border:1px solid rgba(255,255,255,.9);
+    border-radius:11px;box-shadow:inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .ed-toolbar .tbtn{border-radius:9px;color:#3B4757}
+  body[data-theme="soft"] .ed-toolbar .tbtn:hover{background:#fff;box-shadow:0 2px 5px rgba(90,112,148,.16)}
+  body[data-theme="soft"] .helpbox{
+    background:#EBF1F8;border:1px solid rgba(255,255,255,.9);border-radius:14px;color:#46566E;
+    box-shadow:inset 0 2px 5px rgba(96,118,152,.14),inset 0 -1px 0 rgba(255,255,255,.9);
+  }
+  body[data-theme="soft"] .helpbox code{background:#fff;border-radius:6px;color:#3A4EC0;box-shadow:0 1px 2px rgba(90,112,148,.16)}
+  body[data-theme="soft"] .seg-ctrl{
+    padding:3px;border-radius:999px;gap:3px;
+    background:linear-gradient(180deg,#F4F8FD,#E7EEF8);border:1px solid rgba(255,255,255,.9);
+    box-shadow:inset 0 1px 2px rgba(96,118,152,.16);
+  }
+  body[data-theme="soft"] .seg-ctrl button{
+    border:none;background:transparent;color:#4A5A70;border-radius:999px;padding:4px 12px;
+    box-shadow:none;font-weight:500;
+  }
+  body[data-theme="soft"] .seg-ctrl button:hover{color:#31429F;background:rgba(255,255,255,.7)}
+  body[data-theme="soft"] .seg-ctrl button.on{
+    background:linear-gradient(180deg,#7189FF,#3F58DC);color:#fff;
+    box-shadow:0 3px 8px rgba(63,88,220,.28),inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  /* ---- 弹层 / 提示 / 空状态 ---- */
+  body[data-theme="soft"] .overlay{background:rgba(20,30,45,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  body[data-theme="soft"] .modal{
+    background:linear-gradient(180deg,#FFFFFF,#F7FAFE);
+    border:1px solid rgba(255,255,255,.95);border-radius:22px;
+    box-shadow:0 30px 70px rgba(18,28,44,.28),inset 0 1px 0 #fff;
+  }
+  body[data-theme="soft"] .modal .mhead h2{color:#16233A}
+  body[data-theme="soft"] .toast{
+    background:linear-gradient(180deg,#3E4C60,#2B3542);color:#fff;border-radius:999px;
+    box-shadow:0 12px 28px rgba(20,30,45,.34),inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  body[data-theme="soft"] .toast.ok{background:linear-gradient(180deg,#2CB183,#12976A)}
+  body[data-theme="soft"] .toast.err{background:linear-gradient(180deg,#E8536C,#D22B45)}
+  body[data-theme="soft"] .empty{
+    background:linear-gradient(180deg,#FFFFFF,#F4F8FD);border:1px dashed rgba(122,146,180,.42);
+    border-radius:20px;box-shadow:var(--shadow);
+  }
+  body[data-theme="soft"] .grid.free{
+    background-color:#E9EEF5;
+    background-image:radial-gradient(circle,rgba(122,146,180,.45) 1.1px,transparent 1.1px);
+    background-size:22px 22px;border:1px dashed rgba(122,146,180,.42);border-radius:18px;
+  }
+
   @media(max-width:820px){
     .layout{padding:14px}
     aside.side{width:100%;top:56px}
@@ -2510,7 +2731,7 @@ function ocrTextToHtml(t){
   for(var i=0;i<lines.length;i++){
     var raw=lines[i], ln=raw.trim();
     if(!ln){ flush(); continue; }
-    if(/^\$\$[\s\S]*\$\$$/.test(ln)){ flush(); out.push(ln); continue; }
+    if(/^\$\$[\s\S]*\$\$$/.test(ln) || /^\\\[[\s\S]*\\\]$/.test(ln)){ flush(); out.push(ln); continue; }
     if(/^[一二三四五六七八九十]+、/.test(ln)){ flush(); out.push('<h3>'+esc(ln)+'</h3>'); continue; }
     var m=ln.match(/^(Step\s*\d+\s*[：:.、]\s*)([\s\S]*)$/i);
     if(m){ flush(); out.push('<p><b>'+esc(m[1])+esc(m[2])+'</b></p>'); continue; }
@@ -2667,8 +2888,14 @@ $('btn-ocr-insert').onclick=function(){
   closeOv('ov-ocr');
   var ed=editorEl(); ed.focus();
   var isStxFormula=$('ocr-provider').value==='simpletex' && ocrMode()==='formula';
-  var isVisionLatex=$('ocr-provider').value!=='simpletex' && v.indexOf('$')<0 && /[\\^_{}]/.test(v);
-  if((isStxFormula||isVisionLatex) && v.indexOf('$')<0) v='$$'+v+'$$';
+  // 只有「单行 · 纯 LaTeX」才自动包 $$：多行/带中文/已带定界符的笔记不能包，
+  // 否则整篇被塞进数学模式——\( \) 在数学模式里报 merror（红字黄底），中文也会被当公式。
+  var bareLatex=$('ocr-provider').value!=='simpletex'
+    && v.indexOf('\n')<0
+    && !/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(v)
+    && !/\$|\\\(|\\\[/.test(v)
+    && /[\\^_{}]/.test(v);
+  if(v.indexOf('$')<0 && v.indexOf('\\(')<0 && v.indexOf('\\[')<0 && (isStxFormula||bareLatex)) v='$$'+v+'$$';
   // 按笔记结构插入（一、二、→ 小标题；Step N：→ 加粗；$$公式整行原样；空行分段）
   var html=ocrTextToHtml(v), ins=false;
   if(html){ try{ ins=document.execCommand('insertHTML',false,html); }catch(e){ ins=false; } }
@@ -3363,7 +3590,7 @@ function importData(data){
 }
 
 /* ---------- 主题 ---------- */
-var THEMES=[['endfield','砂岩'],['default','默认'],['warm','暖沙'],['dark','夜间']];
+var THEMES=[['endfield','砂岩'],['default','默认'],['warm','暖沙'],['soft','柔光'],['dark','夜间']];
 function themeDark(){ return document.body.getAttribute('data-theme')==='dark'; }
 function mixDark(hex){
   var m=/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(String(hex||''));
@@ -3764,6 +3991,16 @@ function selftest(){
     ok('endfield keeps light card colors', defBg(bg2));
     applyTheme('warm'); renderAll();
     ok('warm theme keeps light card colors', defBg(document.querySelector('#grid .card').style.background));
+    applyTheme('soft'); renderAll();
+    ok('soft theme keeps light card colors', defBg(document.querySelector('#grid .card').style.background));
+    ok('soft theme in cycle with label', THEMES.some(function(t){return t[0]==='soft'&&t[1]==='柔光';}));
+    ok('soft theme styles present', (function(){
+      var css=Array.prototype.map.call(document.querySelectorAll('style'),function(x){return x.textContent||'';}).join('\n');
+      return css.indexOf('body[data-theme="soft"] header.top::before')>=0
+          && css.indexOf('linear-gradient(112deg')>=0
+          && css.indexOf('body[data-theme="soft"] .card{')>=0
+          && css.indexOf('inset 0 2px 5px rgba(96,118,152,.20)')>=0;
+    })());
     applyTheme('endfield');
     state.notes=[]; save(); renderAll();
   });
@@ -3904,6 +4141,20 @@ function selftest(){
           $('btn-ocr-insert').click();
           ok('ocr insert builds heading + bold', !!$('ed-content').querySelector('h3') && !!$('ed-content').querySelector('b'));
           ok('ocr insert keeps math raw', $('ed-content').textContent.indexOf('$$y^2+1$$')>=0);
+          // 结构化笔记（多行 + 中文 + \( \) 定界符）绝不能被整段包进 $$
+          $('ocr-result').value='一、小节标题\n正文里的行内公式 \\(x\\) 与 \\(y\\)';
+          $('btn-ocr-insert').click();
+          ok('ocr insert leaves inline-paren note unwrapped', (function(){
+            var t=$('ed-content').textContent;   // 编辑器里还留着前面几次插入的老内容，只查本次这段
+            return t.indexOf('$$一、小节标题')<0 && t.indexOf('\\(x\\)')>=0;
+          })());
+          $('ocr-result').value='x^{2}+y^{2}=1';
+          $('btn-ocr-insert').click();
+          ok('ocr insert wraps single bare latex', $('ed-content').textContent.indexOf('$$x^{2}+y^{2}=1$$')>=0);
+          ok('ocr text keeps \\[ \\] display raw', (function(){
+            var h=ocrTextToHtml('\\[a^{2}+b^{2}\\]');
+            return h.indexOf('\\[a^{2}+b^{2}\\]')===0 && h.indexOf('<p>')<0;
+          })());
           // 编辑 / OCR 弹窗：误点弹窗外（遮罩）不关闭，防丢内容
           $('ov-note').dispatchEvent(new MouseEvent('click',{}));
           ok('editor modal ignores backdrop click', $('ov-note').classList.contains('show'));
