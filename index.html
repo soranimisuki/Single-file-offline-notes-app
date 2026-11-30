@@ -27,7 +27,64 @@ window.MathJax = {
   options: { ignoreHtmlClass: 'tex2jax_ignore' }
 };
 </script>
-<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<script id="MathJax-script" async src="./assets/tex-svg.js"></script>
+<script>
+/* MathJax 加载回退链：本地优先（离线可用），失败再依次换镜像，全失败才给可见提示。
+   本地副本：./assets/tex-svg.js（浏览器 file:// 与 GitHub Pages）；./_mathjax/tex-svg.js（iOS 壳 / 桌面壳）。
+   ⚠️ 下面 chain 里那条 cdnjs 原串被 iOS 云编译用作 asset 替换锚点，勿删勿改（见 .github/workflows/ios-ipa.yml）。*/
+(function(){
+  var first = document.getElementById('MathJax-script');   // 上面那个静态标签已经尝试过 chain[0]
+  if (!first) { return; }
+  if (window.MathJax && (window.MathJax.startup || window.MathJax.version)) {  // 已被阻塞式本地脚本加载（如 _dbg_latex3.py）
+    window.__MJX_SRC = 'preloaded';
+    return;
+  }
+  var chain = [
+    './assets/tex-svg.js',
+    './_mathjax/tex-svg.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js',
+    'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js',
+    'https://unpkg.com/mathjax@3.2.2/es5/tex-svg.js',
+    'https://registry.npmmirror.com/mathjax/3.2.2/files/es5/tex-svg.js',
+    'https://cdn.bootcdn.net/ajax/libs/mathjax/3.2.2/es5/tex-svg.js'
+  ];
+  var i = 1, done = false, timer = null;
+  function ok(src){ done = true; window.__MJX_SRC = src; if (timer) { clearTimeout(timer); timer = null; } }
+  function banner(){
+    var d = document.createElement('div');
+    d.id = 'mjx-load-fail';
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#e5484d;color:#fff;padding:8px 14px;font:13px/1.7 system-ui,-apple-system,"Microsoft YaHei",sans-serif;text-align:center';
+    d.textContent = '公式引擎没加载成功：本地 assets/tex-svg.js 不在，联网镜像也连不上，公式会显示成源码。把 assets 目录放回本页同级即可离线渲染。';
+    function add(){ (document.body || document.documentElement).appendChild(d); }
+    if (document.body) { add(); } else { document.addEventListener('DOMContentLoaded', add); }
+  }
+  function next(){
+    if (done) { return; }
+    if (i >= chain.length) { banner(); return; }
+    var src = chain[i++];
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = src;
+    s.onload = function(){ ok(src); };
+    s.onerror = function(){ next(); };
+    document.head.appendChild(s);
+    if (timer) { clearTimeout(timer); }
+    timer = setTimeout(function(){        // 兜底：既无 onload 也无 onerror（被扩展拦截、请求被挂起等）
+      if (done) { return; }
+      if (window.MathJax && (window.MathJax.startup || window.MathJax.version)) { ok(src); return; }
+      next();
+    }, 3500);
+  }
+  first.onload = function(){ ok(chain[0]); };
+  first.onerror = function(){ next(); };   // 本地副本缺失（未上传 assets / 只拷了单文件）时依次回退
+  if (timer) { clearTimeout(timer); }
+  timer = setTimeout(function(){
+    if (done) { return; }
+    if (window.MathJax && (window.MathJax.startup || window.MathJax.version)) { ok(chain[0]); return; }
+    next();
+  }, 3500);
+})();
+</script>
 <style>
   :root{
     --bg:#f4f5f7; --panel:#ffffff; --ink:#1f2430; --sub:#6b7280;
@@ -1051,6 +1108,17 @@ window.MathJax = {
         </div>
       </div>
       <div id="ocr-custom-panel">
+        <div class="field">
+          <label>识别结果格式</label>
+          <div class="seg-ctrl">
+            <button type="button" id="ocr-fmt-note" class="on">📝 整理成笔记</button>
+            <button type="button" id="ocr-fmt-raw">T 原样转录</button>
+          </div>
+          <div style="font-size:12px;color:var(--sub);margin-top:5px;line-height:1.6">
+            <b>整理成笔记</b>（默认）：按「一、二、」分节、「Step 1：」分步、例题分小步作答，公式独立成行；<br>
+            <b>原样转录</b>：只忠实抄写图片内容，不整理结构（想拿纯文字时用）。
+          </div>
+        </div>
         <div class="ocr-mgr">
           <div class="ocr-vlist">
             <div style="font-size:12px;color:var(--sub);margin:2px 2px 6px">厂商</div>
@@ -1134,8 +1202,8 @@ window.MathJax = {
           <li><b>卡片底色</b>：编辑笔记时可在「卡片底色」里挑 16 种柔和底色（点 <code>✕</code> 恢复默认白底），底色按笔记保存，导出 / 导入都会带上。</li>
           <li><b>放图片 + 调显示大小</b>：新建笔记时点虚线框选图或直接拖入，可给每张图设「图片说明」。每张图的显示大小可单独控制——在笔记卡片里把鼠标移到图片上，拖右下角的小方块手柄即可实时改大小；或在编辑笔记时用 <code>缩略 / 小 / 中 / 大 / 满宽</code> 预设和宽度滑块设定。大小按张保存，导出 JSON 也会带上。还能在编辑器「图片位置」里选图片排在<b>文字上方</b>或<b>文字下方</b>（按笔记保存，默认下方）。</li>
           <li><b>正文编辑器</b>：工具栏一键排版——<code>H₂</code> 标题、B 加粗、I 斜体、1. 有序列表、• 无序列表、❝ 引用、&lt;/&gt; 行内代码、Σ 公式（选中文字再点会包成 $...$）、🖼️ 添加图片、🖍 高亮、✕ 清除格式；点 <code>👁</code> 预览渲染效果（公式/高亮照常显示）。支持直接粘贴 <b>Markdown 原文</b>（# 标题、**加粗**、*斜体*、- 列表、1. 列表、> 引用、`行内代码` 自动转成排版），也可以直接<b>粘贴截图</b>（图片会进下方图片列表）。编辑区右下角可拖拽调高。</li>
-          <li><b>LaTeX 公式</b>：行内写 <code>$...$</code> 或 <code>\(...\)</code>，独立成行写 <code>$$...$$</code>，卡片里自动渲染成公式（编辑框内显示源码）。首次渲染需联网加载 MathJax，之后同会话离线可用。公式里的小于/大于号建议写 <code>\lt</code> / <code>\gt</code>。</li>
-          <li><b>图片识别（OCR）</b>：正文工具栏 <code>📷</code> 打开识别面板——把教材/笔记截图直接 <b>Ctrl+V</b> 粘贴（或点击选图/拖图），文字与公式一起转成 LaTeX，可在结果框修改后一键<b>插入正文</b>或复制。识别后端：<b>通用 AI 视觉接口</b>（**厂商管理器**：左侧厂商列表、右侧该厂商独立的 Base URL / API 格式 / API Key / 模型列表——各厂商配置互不干扰，改动自动保存；「＋ 添加厂商」内置 18 家预设一键填好地址：智谱/DeepSeek/硅基流动/通义/豆包/混元/千帆/Kimi/阶跃/零一/MiniMax/OpenAI/Anthropic/Gemini/Groq/Grok/OpenRouter；「查询模型」用该厂商的 Key 拉取可用模型）、<b>SimpleTex</b>（专业公式模型），或 <b>本地模型</b>（调用本机运行的 LaTeXSnipper 识别，图片不出本机、不花额度；<b>只有用 笔记站.exe 桌面版打开才有这一项</b>，浏览器版会提示无本地桥接）。Key 只保存在本机浏览器。</li>
+          <li><b>LaTeX 公式</b>：行内写 <code>$...$</code> 或 <code>\(...\)</code>，独立成行写 <code>$$...$$</code>，卡片里自动渲染成公式（编辑框内显示源码）。公式引擎已内置本地副本（<code>assets/tex-svg.js</code>），<b>离线也能渲染</b>；仅在本地文件缺失时才自动回退到联网镜像。<b>拷贝或上传时要把同级的 <code>assets</code> 目录一起带上</b>，只拿走 HTML 单文件会失去离线能力。公式里的小于/大于号建议写 <code>\lt</code> / <code>\gt</code>。</li>
+          <li><b>图片识别（OCR）</b>：正文工具栏 <code>📷</code> 打开识别面板——把教材/笔记截图直接 <b>Ctrl+V</b> 粘贴（或点击选图/拖图），文字与公式一起转成 LaTeX，可在结果框修改后一键<b>插入正文</b>或复制。<b>识别结果格式</b>默认「📝 整理成笔记」：模型会把图片整理成可复习的笔记结构——「一、二、」分节、「Step 1：」分步讲做法、「例题」先抄题干再分小步作答、公式一律独立成行，插入正文时再自动把小节做成标题、Step 做成加粗、公式保留为独立块；只想要忠实抄写时切「T 原样转录」即可（选择会记住）。识别后端：<b>通用 AI 视觉接口</b>（**厂商管理器**：左侧厂商列表、右侧该厂商独立的 Base URL / API 格式 / API Key / 模型列表——各厂商配置互不干扰，改动自动保存；「＋ 添加厂商」内置 18 家预设一键填好地址：智谱/DeepSeek/硅基流动/通义/豆包/混元/千帆/Kimi/阶跃/零一/MiniMax/OpenAI/Anthropic/Gemini/Groq/Grok/OpenRouter；「查询模型」用该厂商的 Key 拉取可用模型）、<b>SimpleTex</b>（专业公式模型），或 <b>本地模型</b>（调用本机运行的 LaTeXSnipper 识别，图片不出本机、不花额度；<b>只有用 笔记站.exe 桌面版打开才有这一项</b>，浏览器版会提示无本地桥接）。Key 只保存在本机浏览器。</li>
           <li><b>搜索</b>：顶部搜索框检索标题、正文、标签。</li>
           <li><b>导出 / 导入</b>：右上角 <code>导出</code> 存为一份 JSON（含图片），换设备或备份用；导入可还原。</li>
           <li><b>导出 PDF</b>：右上角 <code>PDF</code> 按钮把<b>当前页面显示的笔记</b>（受分区/标签/搜索筛选影响）排成打印稿——每条笔记一块、编号 + 标题 + 正文 + 图片 + 标签，全部完整显示不裁切，公式和图片照常出现，暗色主题下也强制黑字白底。点了以后在打印窗口的「目标位置」选 <b>另存为 PDF</b> 再保存；版式已按 A4 调好（每块笔记尽量不跨页，太长的笔记才允许分页）。</li>
@@ -2331,6 +2399,10 @@ $('btn-ocr-local-test').onclick=function(){ if(!ocrBridge()){ toast('本地模�
 $('ocr-token').addEventListener('change',function(){ ocrSaveToken(this.value.trim()); });
 $('ocr-mode-formula').onclick=function(){ $('ocr-mode-formula').classList.add('on'); $('ocr-mode-mixed').classList.remove('on'); };
 $('ocr-mode-mixed').onclick=function(){ $('ocr-mode-mixed').classList.add('on'); $('ocr-mode-formula').classList.remove('on'); };
+/* 识别结果格式切换（默认「整理成笔记」，选择存本机） */
+$('ocr-fmt-note').onclick=function(){ setOcrFmt('note'); };
+$('ocr-fmt-raw').onclick=function(){ setOcrFmt('raw'); };
+renderOcrFmt();
 $('btn-ocr-addvendor').onclick=function(){ ocrTogglePresetPanel($('ocr-preset-wrap').style.display==='none'); };
 $('btn-ocr-preset-back').onclick=function(){ ocrTogglePresetPanel(false); };
 function queryOcrModels(){
@@ -2390,7 +2462,64 @@ function ocrRequest(url,file,token,chan){
   opt.body=fd;
   return fetch(url,opt);
 }
-var OCR_PROMPT='你是数学笔记 OCR 引擎。把图片里的全部内容转录为文本：中文/英文文字原样保留；数学公式一律写成 LaTeX——行内公式用 $...$ 包裹，独立成行的公式用 $$...$$ 包裹；表格转成 Markdown 表格。不要解释、不要开场白，只输出转录结果本身；看不清的字符按最接近的符号处理，不要编造。';
+/* ---------- 识别结果格式：默认「整理成笔记」，可切「原样转录」 ---------- */
+var OCR_FMT_KEY='biji-ocr-fmt';
+/* 原样转录（旧行为）：忠实抄写，不整理结构 */
+var OCR_PROMPT_RAW='你是数学笔记 OCR 引擎。把图片里的全部内容转录为文本：中文/英文文字原样保留；数学公式一律写成 LaTeX——行内公式用 $...$ 包裹，独立成行的公式用 $$...$$ 包裹；表格转成 Markdown 表格。不要解释、不要开场白，只输出转录结果本身；看不清的字符按最接近的符号处理，不要编造。';
+/* 整理成笔记（默认）：按「一、二、」「Step 1：」分节分步 + 例题分小步，公式规范 */
+var OCR_PROMPT_NOTE=[
+  '你是考研数学/专业课笔记整理引擎。把图片内容整理成可直接复习的结构化笔记。',
+  '只输出笔记本身：纯文本，不要开场白、不要解释、不要代码块围栏；不要使用 Markdown 符号（# 、** 、- 列表符）。',
+  '',
+  '【结构】',
+  '一、图片里有方法、推导、例题等多块内容时，用「一、」「二、」「三、」分节（中文序号+顿号），节标题直接写主题，例如「一、降维观测器通用四步解题法（免背公式流）」「二、原题标准卷面解答示范」。',
+  '二、方法/流程类内容按「Step 1：」到「Step n：」逐条编号；每步标题写成「动词＋对象」（如「验能观性 + 判断是否需要坐标变换」「分块拆出等效子系统」「配置极点求增益」「变量代换消去导数项」）；每步先写一两句怎么做，再给公式；有特殊情形与一般情形时分开写清楚。',
+  '三、例题先原样抄题干（状态方程、系数矩阵、待求量、给定极点等条件都要保留），再按「▸ 判断能观性」「▸ 构造等效子系统」「▸ 配置极点求增益」「▸ 消去导数项」「▸ 拼回全状态」这样的小标题分步作答（每个小步的标题行以「▸ 」开头，标题后换行写正文）；不要跳步，每一步都写出中间公式；最后单独一行给出可直接抄卷面的最终表达式。',
+  '四、术语第一次出现时给中文名并交代符号（如「等效状态方程」「虚拟输入」）；工程含义或易错点用一句话点出。',
+  '五、表格内容逐行列出（每行一条），不要用 Markdown 表格语法。',
+  '',
+  '【公式】',
+  '- 公式一律写成 LaTeX：行内用 $...$，独立成行的用 $$...$$，且每个 $$ 公式必须写在同一行内（不要折行）。',
+  '- 矩阵用 \\begin{bmatrix}...\\end{bmatrix}，分段用 \\begin{cases}...\\end{cases}，行列式用 \\begin{vmatrix}...\\end{vmatrix}。',
+  '- 数学式里的小于/大于号一律写 \\lt \\gt；\\text{} 里不写中文（中文放到公式外面的正文）。',
+  '',
+  '【忠实性（最高优先级）】',
+  '- 公式、数字、矩阵元素、题目条件、结论数值必须与图片一致，不得改动、不得新增。',
+  '- 允许把图片里分散的步骤归纳成「通用步骤」（这是笔记格式要求），但不能凭空补出新的结论、数值或定理。',
+  '- 看不清的字符按最接近的符号写，不要编造；图片里只有一条公式或一小段文字时，就只输出那一条/那一段，不要硬凑成一篇。'
+].join('\n');
+function ocrFmt(){ try{ return localStorage.getItem(OCR_FMT_KEY)==='raw'?'raw':'note'; }catch(e){ return 'note'; } }
+function ocrPromptText(){ return ocrFmt()==='raw'?OCR_PROMPT_RAW:OCR_PROMPT_NOTE; }
+function renderOcrFmt(){
+  var f=ocrFmt();
+  if($('ocr-fmt-note')) $('ocr-fmt-note').classList.toggle('on',f==='note');
+  if($('ocr-fmt-raw')) $('ocr-fmt-raw').classList.toggle('on',f==='raw');
+}
+function setOcrFmt(v){
+  var f=(v==='raw'?'raw':'note');
+  try{ localStorage.setItem(OCR_FMT_KEY,f); }catch(e){}
+  renderOcrFmt();
+  if(f==='raw') setOcrStatus('已切换为原样转录：识别结果不再整理结构');
+  else setOcrStatus('已切换为整理成笔记：识别结果按「一、二、／Step 1」结构输出');
+}
+/* OCR 文本 → 笔记 HTML：「一、二、」作小标题，Step N：加粗，$$公式整行原样，其余按空行分段 */
+function ocrTextToHtml(t){
+  var lines=String(t==null?'':t).replace(/\r\n?/g,'\n').split('\n');
+  var out=[], buf=[];
+  function flush(){ if(!buf.length) return; out.push('<p>'+buf.join('<br>')+'</p>'); buf=[]; }
+  for(var i=0;i<lines.length;i++){
+    var raw=lines[i], ln=raw.trim();
+    if(!ln){ flush(); continue; }
+    if(/^\$\$[\s\S]*\$\$$/.test(ln)){ flush(); out.push(ln); continue; }
+    if(/^[一二三四五六七八九十]+、/.test(ln)){ flush(); out.push('<h3>'+esc(ln)+'</h3>'); continue; }
+    var m=ln.match(/^(Step\s*\d+\s*[：:.、]\s*)([\s\S]*)$/i);
+    if(m){ flush(); out.push('<p><b>'+esc(m[1])+esc(m[2])+'</b></p>'); continue; }
+    if(/^[▸►▶]/.test(ln)){ flush(); out.push('<p><b>'+esc(ln)+'</b></p>'); continue; }
+    buf.push(esc(raw.replace(/\s+$/,'')));
+  }
+  flush();
+  return out.join('');
+}
 function stripFences(s){
   s=String(s==null?'':s).trim();
   var m=s.match(/^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/);
@@ -2436,9 +2565,9 @@ function ocrBuildVisionReq(fmt,baseURL,apiKey,model,durl){
     var im=ocrSplitDataURL(durl);
     return {url:baseURL,
       opt:{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-        body:JSON.stringify({model:model,max_tokens:4096,messages:[{role:'user',content:[
+        body:JSON.stringify({model:model,max_tokens:8192,messages:[{role:'user',content:[
           {type:'image',source:{type:'base64',media_type:im.mime,data:im.data}},
-          {type:'text',text:OCR_PROMPT}]}]})},
+          {type:'text',text:ocrPromptText()}]}]})},
       parse:function(txt){
         var j=null; try{ j=JSON.parse(txt); }catch(e){}
         if(j&&Array.isArray(j.content)&&ocrTextFromContent(j.content).trim()) return ocrTextFromContent(j.content);
@@ -2451,7 +2580,7 @@ function ocrBuildVisionReq(fmt,baseURL,apiKey,model,durl){
       opt:{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
         body:JSON.stringify({model:model,input:[{role:'user',content:[
           {type:'input_image',image_url:durl},
-          {type:'input_text',text:OCR_PROMPT}]}]})},
+          {type:'input_text',text:ocrPromptText()}]}]})},
       parse:function(txt){
         var j=null; try{ j=JSON.parse(txt); }catch(e){}
         if(j&&typeof j.output_text==='string'&&j.output_text.trim()) return j.output_text;
@@ -2469,7 +2598,7 @@ function ocrBuildVisionReq(fmt,baseURL,apiKey,model,durl){
     opt:{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
       body:JSON.stringify({model:model,temperature:0.1,messages:[{role:'user',content:[
         {type:'image_url',image_url:{url:durl}},
-        {type:'text',text:OCR_PROMPT}]}]})},
+        {type:'text',text:ocrPromptText()}]}]})},
     parse:function(txt){
       var j=null; try{ j=JSON.parse(txt); }catch(e){}
       var content=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
@@ -2540,7 +2669,10 @@ $('btn-ocr-insert').onclick=function(){
   var isStxFormula=$('ocr-provider').value==='simpletex' && ocrMode()==='formula';
   var isVisionLatex=$('ocr-provider').value!=='simpletex' && v.indexOf('$')<0 && /[\\^_{}]/.test(v);
   if((isStxFormula||isVisionLatex) && v.indexOf('$')<0) v='$$'+v+'$$';
-  try{ document.execCommand('insertText',false,v); }catch(e){ ed.textContent+=v; }
+  // 按笔记结构插入（一、二、→ 小标题；Step N：→ 加粗；$$公式整行原样；空行分段）
+  var html=ocrTextToHtml(v), ins=false;
+  if(html){ try{ ins=document.execCommand('insertHTML',false,html); }catch(e){ ins=false; } }
+  if(!ins){ try{ document.execCommand('insertText',false,v); }catch(e){ ed.textContent+=v; } }
   toast('已插入识别结果','ok');
 };
 $('btn-ocr-copy').onclick=function(){
@@ -3744,9 +3876,34 @@ function selftest(){
                    body.messages[0].content[0].image_url.url.indexOf('data:image/png;base64,')===0 &&
                    body.messages[0].content[1].text.indexOf('LaTeX')>=0;
           })());
+          // 识别结果格式：默认「整理成笔记」，提示词必须带结构与公式规范
+          ok('ocr note prompt has section+step rules', OCR_PROMPT_NOTE.indexOf('一、')>=0 && OCR_PROMPT_NOTE.indexOf('Step 1：')>=0 && OCR_PROMPT_NOTE.indexOf('忠实性')>=0 && OCR_PROMPT_NOTE.indexOf('▸')>=0);
+          ok('ocr note prompt keeps latex rules', OCR_PROMPT_NOTE.indexOf('LaTeX')>=0 && OCR_PROMPT_NOTE.indexOf('\\lt')>=0 && OCR_PROMPT_NOTE.indexOf('\\begin{bmatrix}')>=0);
+          ok('ocr prompt defaults to note format', ocrFmt()==='note' && ocrPromptText()===OCR_PROMPT_NOTE);
+          setOcrFmt('raw');
+          ok('ocr format switch to raw', ocrPromptText()===OCR_PROMPT_RAW && localStorage.getItem(OCR_FMT_KEY)==='raw');
+          setOcrFmt('note');
+          ok('ocr format switch back to note', ocrPromptText()===OCR_PROMPT_NOTE);
+          ok('vision request carries note prompt', (function(){
+            var b=JSON.parse(lastArgs[1].body);
+            return b.messages[0].content[1].text.indexOf('Step 1：')>=0;
+          })());
           openNoteEditor(null);
           $('btn-ocr-insert').click();
           ok('ocr result inserted into editor', $('ed-content').textContent.indexOf('$$y^2+1$$')>=0);
+          // 插入时按笔记结构成型：小节→h3、Step→加粗、公式整行原样
+          ok('ocr text -> note html', (function(){
+            var h=ocrTextToHtml('一、通用解法\n\nStep 1：验能观性\n计算 $Q_o$ 即可。\n\n▸ 判断能观性\n$Q_o$ 满秩。\n\n$$\\bar A=TAT^{-1}$$');
+            return h.indexOf('<h3>一、通用解法</h3>')===0
+              && h.indexOf('<b>Step 1：验能观性</b>')>0
+              && h.indexOf('<p>计算 $Q_o$ 即可。</p>')>0
+              && h.indexOf('<b>▸ 判断能观性</b>')>0
+              && h.indexOf('$$\\bar A=TAT^{-1}$$')>0 && h.indexOf('<p>$$')<0;
+          })());
+          $('ocr-result').value='一、测试小节\n\nStep 1：做法\n正文一行';
+          $('btn-ocr-insert').click();
+          ok('ocr insert builds heading + bold', !!$('ed-content').querySelector('h3') && !!$('ed-content').querySelector('b'));
+          ok('ocr insert keeps math raw', $('ed-content').textContent.indexOf('$$y^2+1$$')>=0);
           // 编辑 / OCR 弹窗：误点弹窗外（遮罩）不关闭，防丢内容
           $('ov-note').dispatchEvent(new MouseEvent('click',{}));
           ok('editor modal ignores backdrop click', $('ov-note').classList.contains('show'));
@@ -3770,6 +3927,9 @@ function selftest(){
                      body.messages[0].content[0].type==='image' &&
                      body.messages[0].content[0].source.media_type==='image/png' &&
                      body.messages[0].content[0].source.data.length>0;
+            })());
+            ok('anthropic max_tokens roomy for structured notes', (function(){
+              return JSON.parse(lastArgs[1].body).max_tokens>=8192;
             })());
             window.fetch=realFetch;
             ocrSaveToken(''); ocrSaveChan('');
@@ -4038,6 +4198,8 @@ window.__BIJI__={ state:state, DB:DB, selftest:selftest, sanitizeHTML:sanitizeHT
   filteredNotes:filteredNotes, normalizeNote:normalizeNote, renderAll:renderAll,
   handleFiles:handleFiles, importData:importData, LSKEY:LSKEY, setSide:setSide,
   CARD_COLORS:CARD_COLORS, mdToHtml:mdToHtml, looksMd:looksMd, setEdPreview:setEdPreview,
+  ocrTextToHtml:ocrTextToHtml, ocrFmt:ocrFmt, setOcrFmt:setOcrFmt, ocrPromptText:ocrPromptText,
+  OCR_PROMPT_NOTE:OCR_PROMPT_NOTE, OCR_PROMPT_RAW:OCR_PROMPT_RAW,
   switchBoard:switchBoard, deleteBoard:deleteBoard, boardById:boardById, ensureDefaults:ensureDefaults,
   exportPDF:exportPDF, buildPrintDoc:buildPrintDoc, fitPrintMath:fitPrintMath, markLongBlocks:markLongBlocks,
   runOcr:runOcr, ocrToken:ocrToken, ocrSaveToken:ocrSaveToken, queryOcrModels:queryOcrModels, OCR_PRESETS:OCR_PRESETS,
