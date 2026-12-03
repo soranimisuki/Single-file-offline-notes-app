@@ -819,6 +819,10 @@ window.MathJax = {
   .focus-fig{margin:0;max-width:100%}
   .focus-fig img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block;cursor:zoom-in}
   .focus-fig figcaption{font-size:12px;color:var(--sub);margin-top:4px}
+  /* 专注模式里的图片宽度微调：只改这里的显示宽度，不写回笔记 */
+  .focus-fig-ctrl{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:11.5px;color:var(--sub)}
+  .focus-fig-ctrl input[type=range]{width:96px;height:3px;accent-color:var(--accent);cursor:pointer}
+  .focus-fig-pct{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
   .focus-empty{font-size:13px;color:var(--sub);font-style:italic}
   .card .card-focus{border:none;background:transparent;color:var(--sub);padding:2px 5px;border-radius:6px;
     cursor:pointer;opacity:.45;transition:.15s;line-height:0;flex-shrink:0}
@@ -2269,6 +2273,7 @@ $('lightbox').onclick=function(e){ if(e.target===$('lightbox')){ $('lightbox').c
 
 /* ---------- 专注模式：一次只看一张卡片 ---------- */
 var focusIds=[], focusIdx=0;
+var focusImgScale={};   // 图片 id → 40~100（只影响专注模式的显示，不写回 im.w）
 function focusNote(){
   var n=focusIds[focusIdx];
   if(!n) return null;
@@ -2317,11 +2322,28 @@ function focusRender(){
     n.images.forEach(function(im){
       var fig=el('figure','focus-fig');
       var img=el('img'); img.alt=im.caption||im.name||'图片'; img.loading='lazy';
-      if(im.w&&im.w>0) img.style.maxWidth=Math.min(im.w,760)+'px';
+      var baseW=Math.min((im.w&&im.w>0)?im.w:1e9,760);      // 基准宽度：笔记里的显示宽度（上限 760）
+      var sc=(focusImgScale[im.id]!=null)?focusImgScale[im.id]:100;
+      img.style.maxWidth='min(100%,'+Math.round(baseW*(sc/100))+'px)';   // min(100%,…) 防窄屏溢出
       getImageSrc(im).then(function(u){ if(u) img.src=u; else fig.style.display='none'; });
       img.onclick=function(){ openLightbox(im); };
       fig.appendChild(img);
       if(im.caption||im.name) fig.appendChild(el('figcaption',null,im.caption||im.name));
+      // 宽度微调：只改本次专注里的显示宽度，不动笔记里的 im.w
+      var ctrl=el('div','focus-fig-ctrl');
+      ctrl.appendChild(el('span',null,'宽度'));
+      var rng=el('input'); rng.type='range'; rng.min='40'; rng.max='100'; rng.step='5';
+      rng.value=String(sc); rng.title='只影响专注模式的显示，不改笔记里的图片大小';
+      rng.setAttribute('aria-label','图片显示宽度（仅专注模式）');
+      var pct=el('span','focus-fig-pct',sc+'%');
+      rng.oninput=function(){
+        var v=+this.value;
+        focusImgScale[im.id]=v;
+        img.style.maxWidth='min(100%,'+Math.round(baseW*(v/100))+'px)';
+        pct.textContent=v+'%';
+      };
+      ctrl.appendChild(rng); ctrl.appendChild(pct);
+      fig.appendChild(ctrl);
       figs.appendChild(fig);
     });
     if(n.imgPos==='top') sheet.insertBefore(figs, sheet.querySelector('.focus-body'));
@@ -4704,7 +4726,8 @@ function selftest(){
     var fsid=state.sections[0].id;
     state.notes=[1,2,3].map(function(i){
       return normalizeNote({id:'fc'+i,title:'专注'+i,content:'<p>正文'+i+' 与公式 $x_'+i+'$</p>',
-        sectionId:fsid,tags:['测试'],createdAt:i,updatedAt:4-i});   // 更新时间倒序 → 专注1 排第一
+        sectionId:fsid,tags:['测试'],createdAt:i,updatedAt:4-i,   // 更新时间倒序 → 专注1 排第一
+        images:(i===1?[{id:'fcimg',source:'ls',key:'k',dataURL:'data:image/png;base64,iVBORw0KGgo=',w:200,caption:'图注'},]:[])});
     });
     state.ui.section='all'; state.ui.tag=null; state.ui.query='';
     save(); renderAll();
@@ -4712,6 +4735,18 @@ function selftest(){
     document.querySelector('#grid .card .card-focus').click();
     ok('focus opens on first card', $('focus-ov').classList.contains('show') && $('focus-pos').textContent==='1 / 3');
     ok('focus renders title + body', $('focus-sheet').textContent.indexOf('专注1')>=0 && $('focus-sheet').textContent.indexOf('正文1')>=0);
+    ok('focus image has width control', !!document.querySelector('#focus-sheet .focus-fig-ctrl input'));
+    ok('focus width control changes display only', (function(){
+      var rng=document.querySelector('#focus-sheet .focus-fig-ctrl input');
+      var img=document.querySelector('#focus-sheet .focus-fig img');
+      if(!rng||!img) return false;
+      var w0=img.style.maxWidth;
+      rng.value='60'; rng.dispatchEvent(new Event('input'));
+      var w1=img.style.maxWidth;
+      var note=state.notes.filter(function(x){return x.id==='fc1';})[0];
+      var noteW=note&&note.images&&note.images[0]?note.images[0].w:null;
+      return w0!==w1 && w1.indexOf('120px')>=0 && noteW===200;   // 200×60% = 120px，笔记里仍 200
+    })());
     ok('focus prev disabled at first', $('focus-prev').disabled===true && $('focus-next').disabled===false);
     ok('focus body is full-screen overlay', (function(){
       var r=$('focus-ov').getBoundingClientRect();
