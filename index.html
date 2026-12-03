@@ -782,6 +782,55 @@ window.MathJax = {
   body[data-theme="warm"] .empty{background:var(--panel);border-color:#ded9cc}
   body[data-theme="warm"] .iconbtn:hover{background:rgba(216,97,60,.1)}
 
+  /* ===== 专注模式（一次只看一张卡片，全屏阅读） ===== */
+  .focus-ov{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:var(--bg)}
+  .focus-ov.show{display:flex}
+  .focus-top{display:flex;align-items:center;gap:8px;padding:10px 16px;flex-shrink:0;flex-wrap:wrap;row-gap:6px;
+    background:var(--panel);border-bottom:1px solid var(--line)}
+  .focus-pos{font-size:13px;font-weight:700;color:var(--ink);min-width:52px;font-variant-numeric:tabular-nums}
+  .focus-secname{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38vw}
+  .focus-spacer{flex:1}
+  .focus-stage{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px 72px}
+  .focus-sheet{width:100%;max-width:820px;min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:26px 30px 30px;box-shadow:var(--shadow);color:var(--ink)}
+  .focus-title{font-size:23px;line-height:1.35;margin:0 0 10px;font-weight:700}
+  .focus-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--sub);
+    padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+  .focus-badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+  .focus-tag{font-size:11px;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:6px;cursor:pointer}
+  .focus-tag:hover{filter:brightness(.96)}
+  .focus-date{font-size:11.5px}
+  .focus-body{font-size:16px;line-height:1.95;color:var(--ink);word-break:break-word}
+  .focus-body:empty{display:none}
+  .focus-body p{margin:.5em 0}
+  .focus-body h1{font-size:22px;margin:.7em 0 .3em;line-height:1.4}
+  .focus-body h2{font-size:20px;margin:.7em 0 .3em;line-height:1.4}
+  .focus-body h3{font-size:18px;margin:.7em 0 .3em;line-height:1.4}
+  .focus-body h4{font-size:16.5px;margin:.7em 0 .3em;line-height:1.4}
+  .focus-body ul,.focus-body ol{margin:.4em 0;padding-left:1.5em}
+  .focus-body li{margin:.15em 0}
+  .focus-body blockquote{margin:.5em 0;padding:2px 12px;border-left:3px solid var(--line);color:var(--sub)}
+  .focus-body mark{background:var(--mark);padding:0 2px;border-radius:3px}
+  .focus-body code{background:rgba(127,127,127,.16);padding:1px 5px;border-radius:5px;font-size:13.5px}
+  .focus-body img{max-width:100%;height:auto}
+  .focus-body mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+  .focus-body mjx-container[display="true"]{display:block;margin:10px 0;text-align:center}
+  .focus-imgs{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 2px}
+  .focus-fig{margin:0;max-width:100%}
+  .focus-fig img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block;cursor:zoom-in}
+  .focus-fig figcaption{font-size:12px;color:var(--sub);margin-top:4px}
+  .focus-empty{font-size:13px;color:var(--sub);font-style:italic}
+  .card .card-focus{border:none;background:transparent;color:var(--sub);padding:2px 5px;border-radius:6px;
+    cursor:pointer;opacity:.45;transition:.15s;line-height:0;flex-shrink:0}
+  .card:hover .card-focus{opacity:.85}
+  .card .card-focus:hover{color:var(--accent);background:var(--accent-soft);opacity:1}
+  body.focusing{overflow:hidden}
+  @media(max-width:640px){
+    .focus-sheet{padding:18px 16px 24px;border-radius:12px}
+    .focus-title{font-size:19px}
+    .focus-body{font-size:15px;line-height:1.85}
+    .focus-top{gap:6px;padding:8px 10px}
+  }
   /* ============================================================
      主题：柔光 soft —— 柔性拟物 + 液态玻璃
      语言来源：深石板顶栏 / 56px 网格底 / 玻璃药丸 / 内凹输入 /
@@ -1154,6 +1203,7 @@ window.MathJax = {
     body.printing header.top,
     body.printing aside.side,
     body.printing .layout,
+    body.printing #focus-ov,
     body.printing .overlay,
     body.printing #lightbox,
     body.printing #toast,
@@ -1505,6 +1555,7 @@ window.MathJax = {
           <li><b>搜索</b>：顶部搜索框检索标题、正文、标签。</li>
           <li><b>导出 / 导入</b>：右上角 <code>导出</code> 存为一份 JSON（含图片），换设备或备份用；导入可还原。</li>
           <li><b>导出 PDF</b>：右上角 <code>PDF</code> 按钮把<b>当前页面显示的笔记</b>（受分区/标签/搜索筛选影响）排成打印稿——每条笔记一块、编号 + 标题 + 正文 + 图片 + 标签，全部完整显示不裁切，公式和图片照常出现，暗色主题下也强制黑字白底。点了以后在打印窗口的「目标位置」选 <b>另存为 PDF</b> 再保存；版式已按 A4 调好（每块笔记尽量不跨页，太长的笔记才允许分页）。</li>
+          <li><b>专注模式</b>：卡片右上角 <code>👁</code> 进入——全屏只显示这一张，字号放大、留白干净，适合逐张过一遍；顶栏可 <code>‹ 上一张 / 下一张 ›</code>，也能按 <code>←</code> <code>→</code> 翻、<code>Esc</code> 退出，<code>编辑</code> 可当场改这张。翻页顺序 = 当前筛选（分区/标签/搜索）后的卡片顺序。</li>
           <li><b>自由布局（防堆叠）</b>：工具条 <code>▦ 网格 / ❏ 自由</code> 切换。自由模式下按住卡片标题栏拖动、拉边缘改大小；<b>块之间不重叠</b>——一旦会压到别的笔记就停在那个位置、过不去，也不会推挤对方。新建笔记会自动找空白处落下。若已有笔记叠在一起，点工具条的 <code>✧ 整理布局</code>（仅自由模式显示）可一次性把它们散开。位置自动保存。</li>
         </ol>
       </div>
@@ -1533,6 +1584,20 @@ window.MathJax = {
   <button class="close" id="lb-close"><span data-ic="x" data-sz="26"></span></button>
   <img id="lb-img" src="" alt="">
   <div class="cap tex2jax_ignore" id="lb-cap"></div>
+</div>
+
+<!-- 专注模式：全屏只看一张卡片 -->
+<div class="focus-ov" id="focus-ov" aria-hidden="true">
+  <div class="focus-top">
+    <span class="focus-pos" id="focus-pos">1 / 1</span>
+    <span class="focus-secname" id="focus-secname"></span>
+    <span class="focus-spacer"></span>
+    <button class="btn sm ghost wic" id="focus-edit" type="button" title="编辑这条笔记"><span data-ic="pencil"></span>编辑</button>
+    <button class="btn sm ghost" id="focus-prev" type="button" title="上一张（←）">‹ 上一张</button>
+    <button class="btn sm ghost" id="focus-next" type="button" title="下一张（→）">下一张 ›</button>
+    <button class="iconbtn" id="focus-close" type="button" title="退出专注模式（Esc）"><span data-ic="x" data-sz="18"></span></button>
+  </div>
+  <div class="focus-stage" id="focus-stage"><article class="focus-sheet" id="focus-sheet"></article></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2119,6 +2184,11 @@ function buildCard(n){
     b.style.background=(sec.color||'#4f6df5')+'1a'; b.style.color=sec.color||'#4f6df5';
     chead.appendChild(b);
   }
+  var fbtn=el('button','card-focus'); fbtn.type='button';
+  fbtn.title='专注模式：全屏只看这一张'; fbtn.setAttribute('aria-label','进入专注模式');
+  fbtn.appendChild(uiIcon('eye',15));
+  fbtn.onclick=function(e){ e.stopPropagation(); focusOpen(n.id); };
+  chead.appendChild(fbtn);
   card.appendChild(chead);
 
   var bodyEl=null;
@@ -2197,6 +2267,90 @@ function openLightbox(im){
 $('lb-close').onclick=function(){ $('lightbox').classList.remove('show'); $('lb-img').src=''; };
 $('lightbox').onclick=function(e){ if(e.target===$('lightbox')){ $('lightbox').classList.remove('show'); $('lb-img').src=''; } };
 
+/* ---------- 专注模式：一次只看一张卡片 ---------- */
+var focusIds=[], focusIdx=0;
+function focusNote(){
+  var n=focusIds[focusIdx];
+  if(!n) return null;
+  var live=null;
+  for(var i=0;i<state.notes.length;i++){ if(state.notes[i].id===n.id){ live=state.notes[i]; break; } }
+  return live||n;   // 编辑过就取最新对象
+}
+function focusOpen(id){
+  var list=filteredNotes();
+  if(!list.length){ toast('当前没有可以专注的笔记','err'); return false; }
+  focusIds=list.slice();
+  focusIdx=0;
+  if(id){ for(var i=0;i<focusIds.length;i++){ if(focusIds[i].id===id){ focusIdx=i; break; } } }
+  $('focus-ov').classList.add('show');
+  $('focus-ov').setAttribute('aria-hidden','false');
+  document.body.classList.add('focusing');
+  focusRender();
+  return true;
+}
+function focusRender(){
+  var n=focusNote();
+  if(!n){ focusClose(); return; }
+  var sheet=$('focus-sheet');
+  sheet.innerHTML='';
+  sheet.appendChild(el('h2','focus-title', n.title||'（无标题）'));
+
+  var sec=sectionById(n.sectionId);
+  var meta=el('div','focus-meta');
+  if(sec){
+    var b=el('span','focus-badge',sec.name);
+    if(sec.color){ b.style.background=sec.color+'22'; b.style.color=sec.color; }
+    meta.appendChild(b);
+  }
+  (n.tags||[]).forEach(function(t){
+    var tg=el('span','focus-tag','#'+t);
+    tg.onclick=function(){ focusClose(); state.ui.tag=t; save(); renderAll(); };
+    meta.appendChild(tg);
+  });
+  meta.appendChild(el('span','focus-date','更新 '+fmtDate(n.updatedAt)));
+  sheet.appendChild(meta);
+
+  var body=null;
+  if(n.content){ body=el('div','focus-body'); body.innerHTML=sanitizeHTML(n.content); sheet.appendChild(body); }
+  if(n.images&&n.images.length){
+    var figs=el('div','focus-imgs');
+    n.images.forEach(function(im){
+      var fig=el('figure','focus-fig');
+      var img=el('img'); img.alt=im.caption||im.name||'图片'; img.loading='lazy';
+      if(im.w&&im.w>0) img.style.maxWidth=Math.min(im.w,760)+'px';
+      getImageSrc(im).then(function(u){ if(u) img.src=u; else fig.style.display='none'; });
+      img.onclick=function(){ openLightbox(im); };
+      fig.appendChild(img);
+      if(im.caption||im.name) fig.appendChild(el('figcaption',null,im.caption||im.name));
+      figs.appendChild(fig);
+    });
+    if(n.imgPos==='top') sheet.insertBefore(figs, sheet.querySelector('.focus-body'));
+    else sheet.appendChild(figs);
+  }
+  if(!n.content && !(n.images&&n.images.length)) sheet.appendChild(el('div','focus-empty','（这条笔记还没有正文内容）'));
+
+  $('focus-pos').textContent=(focusIdx+1)+' / '+focusIds.length;
+  $('focus-secname').textContent=sec?sec.name:'';
+  $('focus-prev').disabled=(focusIdx<=0);
+  $('focus-next').disabled=(focusIdx>=focusIds.length-1);
+  $('focus-stage').scrollTop=0;
+  typesetMath(sheet);
+}
+function focusGo(d){
+  var i=focusIdx+d;
+  if(i<0||i>=focusIds.length) return;
+  focusIdx=i; focusRender();
+}
+function focusClose(){
+  $('focus-ov').classList.remove('show');
+  $('focus-ov').setAttribute('aria-hidden','true');
+  document.body.classList.remove('focusing');
+}
+$('focus-prev').onclick=function(){ focusGo(-1); };
+$('focus-next').onclick=function(){ focusGo(1); };
+$('focus-close').onclick=focusClose;
+$('focus-edit').onclick=function(){ var n=focusNote(); if(n) openNoteEditor(n.id); };
+
 /* ---------- modal helpers ---------- */
 function openOv(id){ $(id).classList.add('show'); }
 function closeOv(id){ $(id).classList.remove('show'); }
@@ -2208,7 +2362,19 @@ document.querySelectorAll('.overlay').forEach(function(ov){
     ov.classList.remove('show');
   });
 });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ document.querySelectorAll('.overlay.show').forEach(function(o){o.classList.remove('show');}); $('lightbox').classList.remove('show'); } });
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    document.querySelectorAll('.overlay.show').forEach(function(o){o.classList.remove('show');});
+    $('lightbox').classList.remove('show');
+    focusClose();
+    return;
+  }
+  // 专注模式里用方向键翻卡片（弹窗/编辑器打开时不抢键）
+  if($('focus-ov').classList.contains('show') && !document.querySelector('.overlay.show')){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){ e.preventDefault(); focusGo(1); }
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){ e.preventDefault(); focusGo(-1); }
+  }
+});
 
 /* ---------- note editor ---------- */
 var editingId=null;
@@ -4534,6 +4700,44 @@ function selftest(){
   });
 
   steps=steps.then(function(){
+    // ---- 专注模式：单张卡片全屏 + 上一张/下一张 + 卡片入口 + 键盘 ----
+    var fsid=state.sections[0].id;
+    state.notes=[1,2,3].map(function(i){
+      return normalizeNote({id:'fc'+i,title:'专注'+i,content:'<p>正文'+i+' 与公式 $x_'+i+'$</p>',
+        sectionId:fsid,tags:['测试'],createdAt:i,updatedAt:4-i});   // 更新时间倒序 → 专注1 排第一
+    });
+    state.ui.section='all'; state.ui.tag=null; state.ui.query='';
+    save(); renderAll();
+    ok('card has focus entry', !!document.querySelector('#grid .card .card-focus'));
+    document.querySelector('#grid .card .card-focus').click();
+    ok('focus opens on first card', $('focus-ov').classList.contains('show') && $('focus-pos').textContent==='1 / 3');
+    ok('focus renders title + body', $('focus-sheet').textContent.indexOf('专注1')>=0 && $('focus-sheet').textContent.indexOf('正文1')>=0);
+    ok('focus prev disabled at first', $('focus-prev').disabled===true && $('focus-next').disabled===false);
+    ok('focus body is full-screen overlay', (function(){
+      var r=$('focus-ov').getBoundingClientRect();
+      return r.width>=innerWidth-1 && r.height>=innerHeight-1;
+    })());
+    $('focus-next').click();
+    ok('focus next advances', $('focus-pos').textContent==='2 / 3' && $('focus-sheet').textContent.indexOf('专注2')>=0);
+    $('focus-next').click();
+    ok('focus reaches last', $('focus-pos').textContent==='3 / 3' && $('focus-next').disabled===true);
+    $('focus-next').click();
+    ok('focus stays at last', $('focus-pos').textContent==='3 / 3');
+    $('focus-prev').click();
+    ok('focus prev goes back', $('focus-pos').textContent==='2 / 3');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+    ok('arrow key pages forward', $('focus-pos').textContent==='3 / 3');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+    ok('esc exits focus', !$('focus-ov').classList.contains('show') && !document.body.classList.contains('focusing'));
+    document.querySelectorAll('#grid .card .card-focus')[2].click();
+    ok('focus opens at clicked card', $('focus-pos').textContent==='3 / 3' && $('focus-sheet').textContent.indexOf('专注3')>=0);
+    $('focus-close').click();
+    ok('close button exits focus', !$('focus-ov').classList.contains('show'));
+    state.notes=[]; save(); renderAll();
+    ok('focus state cleaned', !$('focus-ov').classList.contains('show'));
+  });
+
+  steps=steps.then(function(){
     // 还原真实状态
     state.notes=realNotes; state.sections=realSecs; state.boards=realBoards;
     state.sections.forEach(function(s,i){ s.boardId=realSecBoardIds[i]; });
@@ -4603,6 +4807,7 @@ window.__BIJI__={ state:state, DB:DB, selftest:selftest, sanitizeHTML:sanitizeHT
   CARD_COLORS:CARD_COLORS, mdToHtml:mdToHtml, looksMd:looksMd, setEdPreview:setEdPreview,
   ocrTextToHtml:ocrTextToHtml, ocrFmt:ocrFmt, setOcrFmt:setOcrFmt, ocrPromptText:ocrPromptText,
   applyGlass:applyGlass, setGlass:setGlass, glassVal:glassVal,
+  focusOpen:focusOpen, focusGo:focusGo, focusClose:focusClose, focusRender:focusRender,
   OCR_PROMPT_NOTE:OCR_PROMPT_NOTE, OCR_PROMPT_RAW:OCR_PROMPT_RAW,
   switchBoard:switchBoard, deleteBoard:deleteBoard, boardById:boardById, ensureDefaults:ensureDefaults,
   exportPDF:exportPDF, buildPrintDoc:buildPrintDoc, fitPrintMath:fitPrintMath, markLongBlocks:markLongBlocks,
