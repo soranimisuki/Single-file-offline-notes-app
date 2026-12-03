@@ -2322,9 +2322,32 @@ function focusRender(){
     n.images.forEach(function(im){
       var fig=el('figure','focus-fig');
       var img=el('img'); img.alt=im.caption||im.name||'图片'; img.loading='lazy';
-      var baseW=Math.min((im.w&&im.w>0)?im.w:1e9,760);      // 基准宽度：笔记里的显示宽度（上限 760）
-      var sc=(focusImgScale[im.id]!=null)?focusImgScale[im.id]:100;
-      img.style.maxWidth='min(100%,'+Math.round(baseW*(sc/100))+'px)';   // min(100%,…) 防窄屏溢出
+      // 基准 = 图片原始尺寸（还没加载出来时先用笔记里的 im.w 兜底）
+      // 专注模式默认「铺满纸面」：小图自动放大到 100%~250%，大图按纸宽显示。
+      var sheetInner=Math.max(240,($('focus-sheet').clientWidth||760)-60);
+      // baseW = min(max(原始像素宽, 笔记里设的宽), 纸面内容宽)：100% 就是「原尺寸但不超纸宽」
+      var baseW=(im.w&&im.w>0)?Math.min(im.w,sheetInner):0;
+      var sc=0, rng=null, pct=null;
+      function autoScale(){
+        if(!baseW) return 100;
+        return Math.max(100,Math.min(250,Math.round(sheetInner/baseW*100)));
+      }
+      function applySize(){
+        if(!baseW||!sc) return;
+        var px=Math.round(baseW*sc/100);
+        if(sc>100){ img.style.width='min(100%,'+px+'px)'; img.style.maxWidth='100%'; }
+        else{ img.style.width=''; img.style.maxWidth='min(100%,'+px+'px)'; }
+      }
+      img.onload=function(){
+        var nat=this.naturalWidth||0;
+        var cand=Math.max(nat||0,(im.w&&im.w>0)?im.w:0);
+        if(cand) baseW=Math.min(cand,sheetInner);
+        if(focusImgScale[im.id]==null) sc=autoScale();   // 没手动调过 → 按真实尺寸重算「铺满」比例
+        else if(!sc) sc=focusImgScale[im.id];
+        if(rng){ rng.value=String(sc); pct.textContent=sc+'%'; }
+        applySize();
+      };
+      sc=(focusImgScale[im.id]!=null)?focusImgScale[im.id]:autoScale();
       getImageSrc(im).then(function(u){ if(u) img.src=u; else fig.style.display='none'; });
       img.onclick=function(){ openLightbox(im); };
       fig.appendChild(img);
@@ -2332,15 +2355,15 @@ function focusRender(){
       // 宽度微调：只改本次专注里的显示宽度，不动笔记里的 im.w
       var ctrl=el('div','focus-fig-ctrl');
       ctrl.appendChild(el('span',null,'宽度'));
-      var rng=el('input'); rng.type='range'; rng.min='40'; rng.max='100'; rng.step='5';
-      rng.value=String(sc); rng.title='只影响专注模式的显示，不改笔记里的图片大小';
+      rng=el('input'); rng.type='range'; rng.min='40'; rng.max='250'; rng.step='5';
+      rng.value=String(sc); rng.title='100% = 图片原始尺寸；只影响专注模式的显示，不改笔记里的图片大小';
       rng.setAttribute('aria-label','图片显示宽度（仅专注模式）');
-      var pct=el('span','focus-fig-pct',sc+'%');
+      pct=el('span','focus-fig-pct',sc+'%');
       rng.oninput=function(){
-        var v=+this.value;
-        focusImgScale[im.id]=v;
-        img.style.maxWidth='min(100%,'+Math.round(baseW*(v/100))+'px)';
-        pct.textContent=v+'%';
+        sc=+this.value;
+        focusImgScale[im.id]=sc;
+        applySize();
+        pct.textContent=sc+'%';
       };
       ctrl.appendChild(rng); ctrl.appendChild(pct);
       fig.appendChild(ctrl);
@@ -4746,6 +4769,14 @@ function selftest(){
       var note=state.notes.filter(function(x){return x.id==='fc1';})[0];
       var noteW=note&&note.images&&note.images[0]?note.images[0].w:null;
       return w0!==w1 && w1.indexOf('120px')>=0 && noteW===200;   // 200×60% = 120px，笔记里仍 200
+    })());
+    ok('focus width control can enlarge past original', (function(){
+      var rng=document.querySelector('#focus-sheet .focus-fig-ctrl input');
+      var img=document.querySelector('#focus-sheet .focus-fig img');
+      rng.value='200'; rng.dispatchEvent(new Event('input'));
+      // 200px 基准 ×200% = 400px（走 width，且笔记 im.w 仍是 200）
+      var note=state.notes.filter(function(x){return x.id==='fc1';})[0];
+      return img.style.width.indexOf('400px')>=0 && note.images[0].w===200;
     })());
     ok('focus prev disabled at first', $('focus-prev').disabled===true && $('focus-next').disabled===false);
     ok('focus body is full-screen overlay', (function(){
